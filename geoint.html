@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CIVOPS Labs - Geo-INT Lookup</title>
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0c4a6e">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@1.89.0"></script>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/styles/labcommon.css">
+</head>
+<body class="h-screen flex flex-col">
+
+    <header class="h-14 bg-slate-900 border-b border-slate-800 flex items-center justify-between px-4 z-20 shadow-xl flex-shrink-0">
+        <div class="flex items-center gap-3 min-w-0">
+            <a href="index.html" class="bg-sky-900/20 p-1.5 rounded text-sky-500 border border-sky-900/50 hover:bg-sky-500 hover:text-white transition-colors flex-shrink-0" title="Voltar ao Mainframe">
+                <i data-lucide="arrow-left" class="w-5 h-5"></i>
+            </a>
+            <div class="min-w-0">
+                <h1 class="text-sky-400 font-bold tracking-widest text-sm leading-none">CIVOPS<span class="text-slate-500">LABS</span></h1>
+                <span class="text-[10px] text-slate-600 uppercase tracking-widest truncate block">Geo-INT Lookup // Rastreamento Global</span>
+            </div>
+        </div>
+        <div class="flex items-center gap-3 flex-shrink-0">
+            <button id="helpBtn" class="text-slate-500 hover:text-sky-400 transition-colors" title="Ajuda">
+                <i data-lucide="circle-help" class="w-5 h-5"></i>
+            </button>
+            <div class="hidden sm:flex items-center gap-2 text-[10px] text-emerald-500">
+                <span class="relative flex h-2 w-2">
+                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                  <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                </span>
+                OSINT_ACTIVE
+            </div>
+        </div>
+    </header>
+
+    <nav class="flex border-b border-slate-800 bg-slate-900/50 px-2 flex-shrink-0 overflow-x-auto">
+        <button class="tab-btn active px-4 py-3 text-xs font-bold uppercase tracking-wide whitespace-nowrap" data-tab="geo">
+            <i data-lucide="map-pin" class="w-3 h-3 inline mr-1"></i>Geolocalizar IP
+        </button>
+        <button class="tab-btn px-4 py-3 text-xs font-bold uppercase tracking-wide whitespace-nowrap" data-tab="dns">
+            <i data-lucide="server" class="w-3 h-3 inline mr-1"></i>Resolver Domínio
+        </button>
+    </nav>
+
+    <main class="flex-1 overflow-y-auto custom-scrollbar canvas-bg">
+        <div class="max-w-4xl mx-auto p-4 sm:p-6 space-y-4">
+
+            <div class="bg-sky-900/10 border border-sky-900/40 rounded-lg p-3 text-[10px] text-sky-400/90">
+                <i data-lucide="info" class="w-3 h-3 inline mr-1"></i>
+                Este módulo consulta serviços públicos e gratuitos (ipapi.co, Cloudflare DNS-over-HTTPS, RDAP) diretamente do seu navegador. Nenhuma conta ou chave de API é necessária.
+            </div>
+
+            <section id="panel-geo" class="space-y-4">
+                <div class="bg-slate-900/60 border border-slate-800 rounded-lg p-4 space-y-3">
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input type="text" id="geoIpInput" placeholder="IP (deixe em branco para consultar o seu)" class="flex-1 rounded p-2 text-xs font-mono">
+                        <div class="flex gap-2">
+                            <button id="geoLookupBtn" class="flex-1 sm:flex-initial bg-sky-700 hover:bg-sky-600 text-white text-xs px-4 py-2 rounded font-bold">CONSULTAR</button>
+                            <button id="geoRdapBtn" class="flex-1 sm:flex-initial bg-slate-800 border border-slate-700 hover:border-sky-500 text-slate-300 text-xs px-4 py-2 rounded font-bold">RDAP</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="geoResult"></div>
+
+                <div class="bg-slate-900/60 border border-slate-800 rounded-lg p-4 space-y-3">
+                    <h2 class="text-xs font-bold text-slate-400 uppercase tracking-widest">DNS Reverso (PTR)</h2>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input type="text" id="ptrIpInput" placeholder="ex: 1.1.1.1" class="flex-1 rounded p-2 text-xs font-mono">
+                        <button id="ptrLookupBtn" class="bg-slate-800 border border-slate-700 hover:border-sky-500 text-slate-300 text-xs px-4 py-2 rounded font-bold">RESOLVER PTR</button>
+                    </div>
+                    <div id="ptrResult"></div>
+                </div>
+            </section>
+
+            <section id="panel-dns" class="hidden space-y-4">
+                <div class="bg-slate-900/60 border border-slate-800 rounded-lg p-4 space-y-3">
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input type="text" id="dnsDomainInput" placeholder="exemplo.com" class="flex-1 rounded p-2 text-xs font-mono">
+                        <div class="flex gap-2">
+                            <button id="dnsLookupBtn" class="flex-1 sm:flex-initial bg-sky-700 hover:bg-sky-600 text-white text-xs px-4 py-2 rounded font-bold">RESOLVER</button>
+                            <button id="dnsRdapBtn" class="flex-1 sm:flex-initial bg-slate-800 border border-slate-700 hover:border-sky-500 text-slate-300 text-xs px-4 py-2 rounded font-bold">RDAP</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="dnsResult"></div>
+            </section>
+
+            <section class="bg-slate-900/60 border border-slate-800 rounded-lg p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xs font-bold text-slate-400 uppercase tracking-widest">Histórico (só neste módulo)</h2>
+                    <button id="geoHistoryClearBtn" class="text-[10px] text-slate-500 hover:text-red-400 uppercase">Limpar histórico</button>
+                </div>
+                <div id="geoHistoryList" class="space-y-1.5 max-h-48 overflow-y-auto custom-scrollbar"></div>
+                <p id="geoHistoryEmpty" class="text-[10px] text-slate-600">Suas últimas consultas de IP e domínio aparecem aqui.</p>
+            </section>
+
+        </div>
+    </main>
+
+    <div id="helpModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-xl max-w-lg w-full p-6 space-y-3 fade-in-up relative">
+            <button id="helpCloseBtn" class="absolute top-3 right-3 text-slate-500 hover:text-white">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <div class="flex items-center gap-2 text-sky-400">
+                <i data-lucide="circle-help" class="w-5 h-5"></i>
+                <h3 class="font-bold text-sm uppercase tracking-wide">Como funciona</h3>
+            </div>
+            <div class="text-xs text-slate-400 leading-relaxed space-y-2">
+                <p>O Geo-INT Lookup consulta serviços públicos e gratuitos diretamente do seu navegador: geolocalização aproximada de IP, resolução de DNS (A, AAAA, CNAME, MX, TXT, NS, SOA), DNS reverso (PTR) e RDAP, o sucessor moderno do WHOIS.</p>
+                <p>A geolocalização de IP é aproximada: costuma acertar o país e a região, mas a cidade exata pode estar errada, principalmente em conexões móveis ou atrás de VPN/proxy.</p>
+                <p>O RDAP traz dados de registro: quem é o dono de um bloco de IP ou de um domínio, quando foi registrado e quais servidores DNS usa. Não é feita nenhuma autenticação nem alteração, apenas leitura pública.</p>
+                <p>O histórico fica salvo só no seu navegador, para você reabrir uma consulta anterior rapidamente.</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="assets/scripts/geointscript.js"></script>
+
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js').catch(() => {});
+            });
+        }
+    </script>
+</body>
+</html>

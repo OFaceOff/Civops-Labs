@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CIVOPS Labs - Hash Lab</title>
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0c4a6e">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@1.89.0"></script>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/styles/labcommon.css">
+</head>
+<body class="h-screen flex flex-col">
+
+    <header class="h-14 bg-slate-900 border-b border-slate-800 flex items-center justify-between px-4 z-20 shadow-xl flex-shrink-0">
+        <div class="flex items-center gap-3">
+            <a href="index.html" class="bg-sky-900/20 p-1.5 rounded text-sky-500 border border-sky-900/50 hover:bg-sky-500 hover:text-white transition-colors" title="Voltar ao Mainframe">
+                <i data-lucide="arrow-left" class="w-5 h-5"></i>
+            </a>
+            <div>
+                <h1 class="text-sky-400 font-bold tracking-widest text-sm leading-none">CIVOPS<span class="text-slate-500">LABS</span></h1>
+                <span class="text-[10px] text-slate-600 uppercase tracking-widest">Hash Lab // Perícia Criptográfica</span>
+            </div>
+        </div>
+        <div class="flex items-center gap-3">
+            <button id="helpBtn" class="text-slate-500 hover:text-sky-400 transition-colors" title="Ajuda">
+                <i data-lucide="circle-help" class="w-5 h-5"></i>
+            </button>
+            <div class="hidden sm:flex items-center gap-2 text-[10px] text-emerald-500">
+                <span class="relative flex h-2 w-2">
+                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                  <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                </span>
+                MODULE_ACTIVE
+            </div>
+        </div>
+    </header>
+
+    <nav class="flex border-b border-slate-800 bg-slate-900/50 px-2 flex-shrink-0 overflow-x-auto">
+        <button class="tab-btn active px-4 py-3 text-xs font-bold uppercase tracking-wide whitespace-nowrap" data-tab="generate">
+            <i data-lucide="hash" class="w-3 h-3 inline mr-1"></i>Gerar Hash
+        </button>
+        <button class="tab-btn px-4 py-3 text-xs font-bold uppercase tracking-wide whitespace-nowrap" data-tab="verify">
+            <i data-lucide="check-check" class="w-3 h-3 inline mr-1"></i>Verificar
+        </button>
+        <button class="tab-btn px-4 py-3 text-xs font-bold uppercase tracking-wide whitespace-nowrap" data-tab="identify">
+            <i data-lucide="search" class="w-3 h-3 inline mr-1"></i>Identificar
+        </button>
+        <button class="tab-btn px-4 py-3 text-xs font-bold uppercase tracking-wide whitespace-nowrap" data-tab="crack">
+            <i data-lucide="key-round" class="w-3 h-3 inline mr-1"></i>Dicionário
+        </button>
+    </nav>
+
+    <main id="warnBanner" class="hidden bg-amber-900/20 border-b border-amber-800 text-amber-400 text-[11px] px-4 py-2 flex-shrink-0">
+        <i data-lucide="alert-triangle" class="w-3 h-3 inline mr-1"></i>
+        SHA-1/256/384/512 exigem contexto seguro (HTTPS ou localhost). Abrindo via <span class="font-bold">file://</span>, apenas MD5 funcionará neste navegador.
+    </main>
+
+    <main class="flex-1 overflow-y-auto custom-scrollbar canvas-bg">
+        <div class="max-w-4xl mx-auto p-6 space-y-6">
+
+            <section id="panel-generate" class="space-y-4">
+                <div class="flex items-center gap-2 bg-slate-900 border border-slate-800 rounded-lg p-1 w-fit">
+                    <button id="modeTextBtn" class="mode-btn px-4 py-1.5 text-xs font-bold rounded bg-sky-700 text-white">TEXTO</button>
+                    <button id="modeFileBtn" class="mode-btn px-4 py-1.5 text-xs font-bold rounded text-slate-400">ARQUIVO</button>
+                </div>
+
+                <div id="textInputWrap">
+                    <textarea id="textInput" rows="5" placeholder="Digite ou cole o texto a ser hasheado..." class="w-full rounded-lg p-3 text-sm resize-none font-mono"></textarea>
+                </div>
+
+                <div id="fileInputWrap" class="hidden">
+                    <div id="dropZone" class="drop-zone rounded-lg p-10 text-center cursor-pointer">
+                        <i data-lucide="file-up" class="w-8 h-8 text-slate-500 mx-auto mb-2"></i>
+                        <p class="text-xs text-slate-400">Arraste um arquivo aqui ou clique para selecionar</p>
+                        <p id="fileNameLabel" class="text-[10px] text-sky-400 mt-2 font-bold"></p>
+                    </div>
+                    <input type="file" id="fileInput" class="hidden">
+                </div>
+
+                <div id="generateStatus" class="text-[10px] text-slate-500"></div>
+
+                <div id="hashResults" class="space-y-2"></div>
+            </section>
+
+            <section id="panel-verify" class="hidden space-y-6">
+                <div class="bg-slate-900/60 border border-slate-800 rounded-lg p-4 space-y-3">
+                    <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest flex items-center gap-2"><i data-lucide="git-compare" class="w-3 h-3"></i> Comparar Dois Hashes</h3>
+                    <input type="text" id="hashA" placeholder="Hash A" class="w-full rounded p-2 text-xs font-mono">
+                    <input type="text" id="hashB" placeholder="Hash B" class="w-full rounded p-2 text-xs font-mono">
+                    <button id="compareBtn" class="bg-sky-700 hover:bg-sky-600 text-white text-xs px-4 py-2 rounded font-bold">COMPARAR</button>
+                    <div id="compareResult"></div>
+                </div>
+
+                <div class="bg-slate-900/60 border border-slate-800 rounded-lg p-4 space-y-3">
+                    <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest flex items-center gap-2"><i data-lucide="file-check-2" class="w-3 h-3"></i> Verificar Integridade de Arquivo</h3>
+                    <div id="verifyDropZone" class="drop-zone rounded-lg p-6 text-center cursor-pointer">
+                        <i data-lucide="upload" class="w-6 h-6 text-slate-500 mx-auto mb-1"></i>
+                        <p class="text-xs text-slate-400">Selecione o arquivo a verificar</p>
+                        <p id="verifyFileNameLabel" class="text-[10px] text-sky-400 mt-2 font-bold"></p>
+                    </div>
+                    <input type="file" id="verifyFileInput" class="hidden">
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <select id="verifyAlgo" class="rounded p-2 text-xs sm:flex-shrink-0">
+                            <option value="MD5">MD5</option>
+                            <option value="SHA-1">SHA-1</option>
+                            <option value="SHA-256" selected>SHA-256</option>
+                            <option value="SHA-384">SHA-384</option>
+                            <option value="SHA-512">SHA-512</option>
+                        </select>
+                        <input type="text" id="verifyExpected" placeholder="Hash esperado" class="flex-1 rounded p-2 text-xs font-mono">
+                    </div>
+                    <button id="verifyFileBtn" class="bg-sky-700 hover:bg-sky-600 text-white text-xs px-4 py-2 rounded font-bold">VERIFICAR ARQUIVO</button>
+                    <div id="verifyFileResult"></div>
+                </div>
+            </section>
+
+            <section id="panel-identify" class="hidden space-y-4">
+                <div class="bg-slate-900/60 border border-slate-800 rounded-lg p-4 space-y-3">
+                    <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest flex items-center gap-2"><i data-lucide="scan-search" class="w-3 h-3"></i> Identificar Algoritmo pelo Formato</h3>
+                    <input type="text" id="identifyInput" placeholder="Cole um hash para identificar..." class="w-full rounded p-2 text-xs font-mono">
+                    <button id="identifyBtn" class="bg-sky-700 hover:bg-sky-600 text-white text-xs px-4 py-2 rounded font-bold">IDENTIFICAR</button>
+                    <div id="identifyResult" class="space-y-2"></div>
+                </div>
+            </section>
+
+            <section id="panel-crack" class="hidden space-y-4">
+                <div class="bg-amber-900/10 border border-amber-900/40 rounded-lg p-3 text-[10px] text-amber-500/90">
+                    <i data-lucide="shield-alert" class="w-3 h-3 inline mr-1"></i>
+                    Use apenas em hashes que você possui ou está autorizado a testar. Demonstração educacional de ataque por dicionário, 100% local, nada é enviado pela rede.
+                </div>
+                <div class="bg-slate-900/60 border border-slate-800 rounded-lg p-4 space-y-3">
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <select id="crackAlgo" class="rounded p-2 text-xs sm:flex-shrink-0">
+                            <option value="MD5" selected>MD5</option>
+                            <option value="SHA-1">SHA-1</option>
+                            <option value="SHA-256">SHA-256</option>
+                        </select>
+                        <input type="text" id="crackTarget" placeholder="Hash alvo" class="flex-1 rounded p-2 text-xs font-mono">
+                    </div>
+                    <div>
+                        <div class="flex justify-between items-center mb-1">
+                            <label class="text-[10px] text-slate-500 uppercase tracking-widest">Lista de Palavras (uma por linha)</label>
+                            <button id="loadDefaultList" class="text-[10px] text-sky-400 hover:text-sky-300 underline">carregar lista padrão (~600)</button>
+                        </div>
+                        <textarea id="wordlist" rows="6" class="w-full rounded p-2 text-xs font-mono resize-none" placeholder="123456&#10;password&#10;..."></textarea>
+                    </div>
+                    <div class="flex gap-2">
+                        <button id="crackStartBtn" class="bg-emerald-700 hover:bg-emerald-600 text-white text-xs px-4 py-2 rounded font-bold flex-1">
+                            <i data-lucide="play" class="w-3 h-3 inline mr-1"></i>INICIAR ATAQUE
+                        </button>
+                        <button id="crackStopBtn" class="bg-red-900/50 hover:bg-red-900 text-red-300 text-xs px-4 py-2 rounded font-bold" disabled>PARAR</button>
+                    </div>
+                    <div id="crackProgress" class="hidden space-y-2">
+                        <div class="w-full h-1.5 bg-slate-800 rounded overflow-hidden"><div id="crackProgressBar" class="h-full bg-emerald-500" style="width:0%"></div></div>
+                        <div class="flex justify-between text-[10px] text-slate-500">
+                            <span id="crackStatus">AGUARDANDO...</span>
+                            <span id="crackStats"></span>
+                        </div>
+                    </div>
+                    <div id="crackResult"></div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <div id="helpModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-xl max-w-lg w-full p-6 space-y-3 fade-in-up relative">
+            <button id="helpCloseBtn" class="absolute top-3 right-3 text-slate-500 hover:text-white">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <div class="flex items-center gap-2 text-sky-400">
+                <i data-lucide="circle-help" class="w-5 h-5"></i>
+                <h3 class="font-bold text-sm uppercase tracking-wide">Como funciona</h3>
+            </div>
+            <div class="text-xs text-slate-400 leading-relaxed space-y-2">
+                <p><span class="font-bold text-slate-300">Gerar Hash:</span> calcula MD5, SHA-1, SHA-256, SHA-384 e SHA-512 de um texto ou arquivo, tudo localmente no navegador.</p>
+                <p><span class="font-bold text-slate-300">Verificar:</span> compara dois hashes ou confirma a integridade de um arquivo contra um hash esperado (útil para checar se um download não foi corrompido ou alterado).</p>
+                <p><span class="font-bold text-slate-300">Identificar:</span> estima qual algoritmo gerou um hash, com base no comprimento e formato do texto colado.</p>
+                <p><span class="font-bold text-slate-300">Dicionário:</span> demonstração educacional de ataque por força bruta com lista de palavras, 100% local. Use apenas em hashes que você possui ou está autorizado a testar.</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="assets/scripts/hashlabscript.js"></script>
+
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js').catch(() => {});
+            });
+        }
+    </script>
+</body>
+</html>

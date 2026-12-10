@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CIVOPS Labs - Audio Spectre</title>
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0c4a6e">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@1.89.0"></script>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/styles/labcommon.css">
+</head>
+<body class="h-screen flex flex-col overflow-hidden">
+
+    <header class="h-14 bg-slate-900 border-b border-slate-800 flex items-center justify-between px-4 z-20 shadow-xl flex-shrink-0">
+        <div class="flex items-center gap-3">
+            <a href="index.html" class="bg-sky-900/20 p-1.5 rounded text-sky-500 border border-sky-900/50 hover:bg-sky-500 hover:text-white transition-colors" title="Voltar ao Mainframe">
+                <i data-lucide="arrow-left" class="w-5 h-5"></i>
+            </a>
+            <div>
+                <h1 class="text-sky-400 font-bold tracking-widest text-sm leading-none">CIVOPS<span class="text-slate-500">LABS</span></h1>
+                <span class="text-[10px] text-slate-600 uppercase tracking-widest">Audio Spectre // Análise Espectral</span>
+            </div>
+        </div>
+        <div class="flex items-center gap-3">
+            <div id="statusText" class="hidden sm:block text-[10px] text-sky-500 font-bold"></div>
+            <button id="helpBtn" class="text-slate-500 hover:text-sky-400 transition-colors" title="Ajuda">
+                <i data-lucide="circle-help" class="w-5 h-5"></i>
+            </button>
+            <button onclick="document.getElementById('fileInput').click()" class="bg-sky-700 hover:bg-sky-600 text-white text-xs px-3 py-1.5 rounded transition-colors flex items-center gap-2 font-bold whitespace-nowrap">
+                <i data-lucide="upload-cloud" class="w-3 h-3"></i> <span class="hidden sm:inline">CARREGAR ÁUDIO</span>
+            </button>
+            <input type="file" id="fileInput" accept="audio/*" class="hidden">
+        </div>
+    </header>
+
+    <main class="flex-1 flex overflow-hidden">
+        <aside class="w-64 bg-slate-900 border-r border-slate-800 flex-shrink-0 overflow-y-auto custom-scrollbar p-4 space-y-5 hidden md:block">
+            <div>
+                <h3 class="text-[10px] font-bold text-slate-500 mb-2 uppercase tracking-widest">Janela FFT</h3>
+                <select id="fftSizeSelect" class="w-full rounded p-2 text-xs">
+                    <option value="512">512 (rápido / grosso)</option>
+                    <option value="1024">1024</option>
+                    <option value="2048" selected>2048 (recomendado)</option>
+                    <option value="4096">4096 (fino / lento)</option>
+                </select>
+                <p class="text-[9px] text-slate-600 mt-1">Janela maior = mais resolução de frequência, menos resolução temporal.</p>
+            </div>
+
+            <div>
+                <h3 class="text-[10px] font-bold text-slate-500 mb-2 uppercase tracking-widest">Info do Arquivo</h3>
+                <div id="fileInfo" class="space-y-0.5 text-[10px] text-slate-600">
+                    <p>Aguardando upload...</p>
+                </div>
+            </div>
+
+            <div>
+                <h3 class="text-[10px] font-bold text-slate-500 mb-2 uppercase tracking-widest">Cursor</h3>
+                <div id="cursorInfo" class="space-y-0.5 text-[10px] text-slate-600">
+                    <p>Tempo: --</p>
+                    <p>Freq: --</p>
+                </div>
+            </div>
+
+            <button id="rebuildBtn" class="w-full bg-slate-800 border border-slate-700 hover:border-sky-500 text-slate-300 text-[10px] py-2 rounded transition" disabled>
+                <i data-lucide="refresh-cw" class="w-3 h-3 inline mr-1"></i>RECALCULAR ESPECTROGRAMA
+            </button>
+            <button id="downloadSpecBtn" class="w-full bg-slate-800 border border-slate-700 hover:border-sky-500 text-slate-300 text-[10px] py-2 rounded transition" disabled>
+                <i data-lucide="download" class="w-3 h-3 inline mr-1"></i>BAIXAR PNG
+            </button>
+            <button id="audioWsSaveBtn" class="w-full bg-slate-800 border border-slate-700 hover:border-emerald-500 hover:text-emerald-400 text-slate-400 text-[10px] py-2 rounded transition" disabled>
+                <i data-lucide="save" class="w-3 h-3 inline mr-1"></i>SALVAR NO WORKSPACE
+            </button>
+        </aside>
+
+        <section class="flex-1 flex flex-col overflow-hidden canvas-bg relative">
+            <div id="emptyState" class="flex-1 flex items-center justify-center text-center p-12 opacity-40 select-none">
+                <div>
+                    <div class="border-2 border-dashed border-slate-600 rounded-lg p-8 inline-block mb-4">
+                        <i data-lucide="audio-waveform" class="w-12 h-12 text-slate-500 mx-auto"></i>
+                    </div>
+                    <h2 class="text-lg text-slate-300 font-bold tracking-widest">AGUARDANDO ÁUDIO</h2>
+                    <p class="text-xs text-slate-500 mt-2">Carregue um arquivo .mp3, .wav, .ogg ou .m4a</p>
+                </div>
+            </div>
+
+            <div id="playerWrap" class="hidden flex-1 flex flex-col overflow-hidden">
+                <div class="h-20 border-b border-slate-800 bg-slate-950/50 relative flex-shrink-0">
+                    <canvas id="waveformCanvas" class="w-full h-full cursor-pointer"></canvas>
+                    <div id="waveformPlayhead" class="absolute top-0 bottom-0 w-px bg-red-500 pointer-events-none" style="left:0"></div>
+                </div>
+
+                <div class="flex-1 relative overflow-hidden min-h-0">
+                    <canvas id="spectrogramCanvas" class="w-full h-full cursor-crosshair"></canvas>
+                    <div id="spectroPlayhead" class="absolute top-0 bottom-0 w-px bg-red-500 pointer-events-none" style="left:0"></div>
+                </div>
+
+                <div class="h-14 border-t border-slate-800 bg-slate-900/80 backdrop-blur flex items-center gap-3 px-4 flex-shrink-0">
+                    <button id="playBtn" class="bg-sky-700 hover:bg-sky-600 text-white p-2 rounded-full">
+                        <i data-lucide="play" class="w-4 h-4"></i>
+                    </button>
+                    <span id="timeDisplay" class="text-[10px] text-slate-400 font-mono w-24">00:00 / 00:00</span>
+                    <input type="range" id="seekSlider" min="0" max="1000" value="0" class="range-slider flex-1">
+                    <i data-lucide="volume-2" class="w-4 h-4 text-slate-500"></i>
+                    <input type="range" id="volumeSlider" min="0" max="100" value="100" class="range-slider w-20">
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <audio id="audioEl" class="hidden"></audio>
+
+    <div id="helpModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-xl max-w-lg w-full p-6 space-y-3 fade-in-up relative">
+            <button id="helpCloseBtn" class="absolute top-3 right-3 text-slate-500 hover:text-white">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <div class="flex items-center gap-2 text-sky-400">
+                <i data-lucide="circle-help" class="w-5 h-5"></i>
+                <h3 class="font-bold text-sm uppercase tracking-wide">Como funciona</h3>
+            </div>
+            <div class="text-xs text-slate-400 leading-relaxed space-y-2">
+                <p>Carregue um arquivo de áudio para ver sua forma de onda e um espectrograma (frequência ao longo do tempo), processados localmente via Web Audio API.</p>
+                <p>Espectrogramas ajudam a revelar coisas que o ouvido sozinho não percebe facilmente: cortes de frequência (indício de edição ou compressão), ruído de fundo constante, ou padrões ocultados acima da faixa audível.</p>
+                <p>A janela FFT controla o equilíbrio entre resolução de frequência e de tempo: valores maiores mostram frequências com mais detalhe, mas "borram" mais no tempo.</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="assets/scripts/audiospectrescript.js"></script>
+
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js').catch(() => {});
+            });
+        }
+    </script>
+</body>
+</html>

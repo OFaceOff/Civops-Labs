@@ -1,5 +1,32 @@
 lucide.createIcons();
 
+const CIVOPS_WS_KEY = 'civops_workspace_v1';
+function civopsAddToWorkspace(entry) {
+    const list = JSON.parse(localStorage.getItem(CIVOPS_WS_KEY) || '[]');
+    const record = {
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+        source: entry.source || 'Manual',
+        query: entry.query || '',
+        result: entry.result || '',
+        confidence: entry.confidence === 'confirmado' ? 'confirmado' : 'possivel',
+        note: entry.note || '',
+        createdAt: new Date().toISOString()
+    };
+    list.unshift(record);
+    localStorage.setItem(CIVOPS_WS_KEY, JSON.stringify(list));
+    return record;
+}
+
+const helpBtnEl = document.getElementById('helpBtn');
+const helpModalEl = document.getElementById('helpModal');
+const helpCloseBtnEl = document.getElementById('helpCloseBtn');
+if (helpBtnEl && helpModalEl) {
+    helpBtnEl.addEventListener('click', () => { helpModalEl.classList.remove('hidden'); helpModalEl.classList.add('flex'); });
+    const closeHelp = () => { helpModalEl.classList.add('hidden'); helpModalEl.classList.remove('flex'); };
+    helpCloseBtnEl.addEventListener('click', closeHelp);
+    helpModalEl.addEventListener('click', (e) => { if (e.target === helpModalEl) closeHelp(); });
+}
+
 const ForensicEngine = {
     createPreview: (sourceImageData, maxDimension = 800) => {
         const w = sourceImageData.width;
@@ -31,6 +58,15 @@ const ForensicEngine = {
     },
 
     filters: {
+        bitplane: (data, p) => {
+            if (p.bitplane < 0) return;
+            const mask = 1 << p.bitplane;
+            for (let i = 0; i < data.length; i += 4) {
+                data[i]   = (data[i]   & mask) ? 255 : 0;
+                data[i+1] = (data[i+1] & mask) ? 255 : 0;
+                data[i+2] = (data[i+2] & mask) ? 255 : 0;
+            }
+        },
         channel: (data, p) => {
             if (p.channel === 'all') return;
             for (let i = 0; i < data.length; i += 4) {
@@ -111,51 +147,18 @@ const ForensicEngine = {
         },
         spatial: (data, p, w, h) => {
             if (p.edgeAlgo === 'none' && p.sharpen === 0) return;
-            
-            const src = new Uint8ClampedArray(data);
-            let kernel = null;
-            let isSobel = false;
 
-            if (p.edgeAlgo === 'sobel') {
-                isSobel = true;
-            } else if (p.edgeAlgo === 'laplacian') {
-                kernel = [0, -1, 0, -1, 4, -1, 0, -1, 0];
-            } else if (p.sharpen > 0) {
-                const s = p.sharpen * 0.2;
-                kernel = [0, -s, 0, -s, 1 + 4*s, -s, 0, -s, 0];
-            }
+            const clampIdx = (v, maxV) => (v < 0 ? 0 : (v > maxV ? maxV : v));
 
-            if (isSobel) {
-                const gx = [-1, 0, 1, -2, 0, 2, -1, 0, 1];
-                const gy = [-1, -2, -1, 0, 0, 0, 1, 2, 1];
-
-                for (let y = 1; y < h - 1; y++) {
-                    for (let x = 1; x < w - 1; x++) {
-                        let rx = 0, gx_val = 0, bx = 0;
-                        let ry = 0, gy_val = 0, by = 0;
-
-                        for (let ky = -1; ky <= 1; ky++) {
-                            for (let kx = -1; kx <= 1; kx++) {
-                                const idx = ((y + ky) * w + (x + kx)) * 4;
-                                const kIdx = (ky + 1) * 3 + (kx + 1);
-                                rx += src[idx] * gx[kIdx];
-                                ry += src[idx] * gy[kIdx];
-                            }
-                        }
-                        
-                        const mag = Math.sqrt(rx*rx + ry*ry);
-                        const i = (y * w + x) * 4;
-                        data[i] = data[i+1] = data[i+2] = Math.min(255, mag);
-                    }
-                }
-
-            } else if (kernel) {
-                for (let y = 1; y < h - 1; y++) {
-                    for (let x = 1; x < w - 1; x++) {
+            const convolve = (src, kernel) => {
+                for (let y = 0; y < h; y++) {
+                    for (let x = 0; x < w; x++) {
                         let r = 0, g = 0, b = 0;
                         for (let ky = -1; ky <= 1; ky++) {
+                            const yy = clampIdx(y + ky, h - 1);
                             for (let kx = -1; kx <= 1; kx++) {
-                                const idx = ((y + ky) * w + (x + kx)) * 4;
+                                const xx = clampIdx(x + kx, w - 1);
+                                const idx = (yy * w + xx) * 4;
                                 const wgt = kernel[(ky + 1) * 3 + (kx + 1)];
                                 r += src[idx] * wgt;
                                 g += src[idx+1] * wgt;
@@ -163,11 +166,44 @@ const ForensicEngine = {
                             }
                         }
                         const i = (y * w + x) * 4;
-                        data[i] = Math.min(255, Math.max(0, r));
-                        data[i+1] = Math.min(255, Math.max(0, g));
-                        data[i+2] = Math.min(255, Math.max(0, b));
+                        data[i] = r; data[i+1] = g; data[i+2] = b;
                     }
                 }
+            };
+
+            const sobelPass = (src) => {
+                const gx = [-1, 0, 1, -2, 0, 2, -1, 0, 1];
+                const gy = [-1, -2, -1, 0, 0, 0, 1, 2, 1];
+                for (let y = 0; y < h; y++) {
+                    for (let x = 0; x < w; x++) {
+                        let rx = 0, ry = 0;
+                        for (let ky = -1; ky <= 1; ky++) {
+                            const yy = clampIdx(y + ky, h - 1);
+                            for (let kx = -1; kx <= 1; kx++) {
+                                const xx = clampIdx(x + kx, w - 1);
+                                const idx = (yy * w + xx) * 4;
+                                const kIdx = (ky + 1) * 3 + (kx + 1);
+                                rx += src[idx] * gx[kIdx];
+                                ry += src[idx] * gy[kIdx];
+                            }
+                        }
+                        const mag = Math.sqrt(rx*rx + ry*ry);
+                        const i = (y * w + x) * 4;
+                        data[i] = data[i+1] = data[i+2] = Math.min(255, mag);
+                    }
+                }
+            };
+
+            if (p.sharpen > 0) {
+                const s = p.sharpen * 0.2;
+                const kernel = [0, -s, 0, -s, 1 + 4*s, -s, 0, -s, 0];
+                convolve(new Uint8ClampedArray(data), kernel);
+            }
+
+            if (p.edgeAlgo === 'sobel') {
+                sobelPass(new Uint8ClampedArray(data));
+            } else if (p.edgeAlgo === 'laplacian') {
+                convolve(new Uint8ClampedArray(data), [0, -1, 0, -1, 4, -1, 0, -1, 0]);
             }
         }
     },
@@ -206,6 +242,8 @@ const state = {
     lastMouse: { x: 0, y: 0 },
     isProcessing: false,
     snapshots: [],
+    fileName: null,
+    presetName: 'reset',
     params: {
         channel: 'all',
         grayscale: false,
@@ -216,9 +254,10 @@ const state = {
         thresholdMode: 'manual',
         threshold: -1,
         invert: false,
-        edgeAlgo: 'none'
+        edgeAlgo: 'none',
+        bitplane: -1
     },
-    pipeline: ['channel', 'grayscale', 'invert', 'exposure', 'gamma', 'contrast', 'spatial', 'threshold']
+    pipeline: ['bitplane', 'channel', 'grayscale', 'invert', 'exposure', 'gamma', 'contrast', 'spatial', 'threshold']
 };
 
 const els = {
@@ -251,6 +290,7 @@ function updateStatus(msg, isLoading = false) {
 function handleUpload(e) {
     const file = e.target.files[0];
     if (!file) return;
+    state.fileName = file.name;
 
     updateStatus("CARREGANDO...", true);
 
@@ -349,6 +389,7 @@ els.inputs.forEach(input => {
         const label = document.getElementById(`val-${key}`);
         if(label) {
             if(key === 'threshold') label.innerText = state.params[key] === -1 ? 'OFF' : state.params[key];
+            else if(key === 'bitplane') label.innerText = state.params[key] === -1 ? 'OFF' : ('Bit ' + state.params[key] + (state.params[key] === 0 ? ' (LSB)' : state.params[key] === 7 ? ' (MSB)' : ''));
             else label.innerText = state.params[key];
         }
         
@@ -414,22 +455,32 @@ els.compareBtn.addEventListener('touchend', (e) => { e.preventDefault(); showPro
 
 els.downloadBtn.addEventListener('click', () => {
     if(!state.originalFull) return;
-    triggerRender(true);
+    if (renderTimeout) cancelAnimationFrame(renderTimeout);
+    if (fullRenderTimeout) clearTimeout(fullRenderTimeout);
+    updateStatus("RENDERIZANDO FULL...", true);
+    els.modeInfo.innerText = "MODE: FULL QUALITY";
+    els.modeInfo.className = "text-emerald-400 mt-1 font-bold";
     setTimeout(() => {
+        const result = ForensicEngine.process(state.originalFull, state.params, state.pipeline);
+        els.ctx.putImageData(result, 0, 0);
+        state.currentOutput = result;
+        updateStatus("PRONTO");
+
         const link = document.createElement('a');
         link.download = `CIVOPS_EVIDENCIA_${Date.now()}.png`;
         link.href = els.canvas.toDataURL();
         link.click();
-    }, 100);
+    }, 20);
 });
 
 function applyPreset(name) {
+    state.presetName = name;
     const defaults = {
-        channel: 'all', grayscale: false, exposure: 1, gamma: 1, contrast: 1, 
-        sharpen: 0, thresholdMode: 'manual', threshold: -1, invert: false, edgeAlgo: 'none'
+        channel: 'all', grayscale: false, exposure: 1, gamma: 1, contrast: 1,
+        sharpen: 0, thresholdMode: 'manual', threshold: -1, invert: false, edgeAlgo: 'none', bitplane: -1
     };
-    
-    const stdPipeline = ['channel', 'grayscale', 'invert', 'exposure', 'gamma', 'contrast', 'spatial', 'threshold'];
+
+    const stdPipeline = ['bitplane', 'channel', 'grayscale', 'invert', 'exposure', 'gamma', 'contrast', 'spatial', 'threshold'];
 
     let newParams = { ...defaults };
     let newPipeline = [...stdPipeline];
@@ -478,6 +529,28 @@ function applyPreset(name) {
                 invert: true
             });
             break;
+        case 'subdermal':
+            Object.assign(newParams, {
+                channel: 'r',
+                exposure: 1.3,
+                gamma: 0.65,
+                contrast: 2.6
+            });
+            break;
+        case 'lsb_stego':
+            Object.assign(newParams, {
+                bitplane: 0
+            });
+            break;
+        case 'charred_doc':
+            Object.assign(newParams, {
+                channel: 'r',
+                invert: true,
+                gamma: 1.8,
+                contrast: 3.5,
+                grayscale: true
+            });
+            break;
     }
 
     Object.assign(state.params, newParams);
@@ -494,6 +567,7 @@ function syncUI() {
     document.querySelector('[data-filter="contrast"]').value = p.contrast;
     document.querySelector('[data-filter="sharpen"]').value = p.sharpen;
     document.querySelector('[data-filter="threshold"]').value = p.threshold;
+    document.querySelector('[data-filter="bitplane"]').value = p.bitplane;
     
     document.getElementById('check-grayscale').checked = p.grayscale;
     document.getElementById('check-invert').checked = p.invert;
@@ -504,6 +578,7 @@ function syncUI() {
     document.getElementById('val-contrast').innerText = p.contrast;
     document.getElementById('val-sharpen').innerText = p.sharpen;
     document.getElementById('val-threshold').innerText = p.threshold === -1 ? 'OFF' : p.threshold;
+    document.getElementById('val-bitplane').innerText = p.bitplane === -1 ? 'OFF' : ('Bit ' + p.bitplane + (p.bitplane === 0 ? ' (LSB)' : p.bitplane === 7 ? ' (MSB)' : ''));
 
     updateButtonState('.channel-btn', 'data-channel', p.channel, 'border-sky-500', 'bg-slate-800', 'border-slate-700');
     updateButtonState('.edge-btn', 'data-edge', p.edgeAlgo, 'active', 'btn-active', 'text-slate-500');
@@ -558,6 +633,23 @@ function takeSnapshot() {
     if(els.snapshotsGrid.children[0]?.tagName === 'P') els.snapshotsGrid.innerHTML = '';
     els.snapshotsGrid.prepend(div);
     toggleSnapshotPanel(true);
+}
+
+const wsSaveBtn = document.getElementById('photoWsSaveBtn');
+if (wsSaveBtn) {
+    wsSaveBtn.addEventListener('click', () => {
+        if (!state.originalFull) return;
+        civopsAddToWorkspace({
+            source: 'Photo Reveal',
+            query: state.fileName || 'imagem',
+            result: `Preset "${state.presetName}", limiar ${state.params.threshold === -1 ? 'OFF' : state.params.threshold}, plano de bits ${state.params.bitplane === -1 ? 'OFF' : state.params.bitplane}`,
+            confidence: 'possivel',
+            note: 'Ajustes de revelação de imagem aplicados'
+        });
+        wsSaveBtn.innerHTML = '<i data-lucide="check" class="w-3 h-3"></i> SALVO';
+        lucide.createIcons();
+        setTimeout(() => { wsSaveBtn.innerHTML = '<i data-lucide="save" class="w-3 h-3"></i> SALVAR NO WORKSPACE'; lucide.createIcons(); }, 1500);
+    });
 }
 
 window.loadSnapshot = function(id) {

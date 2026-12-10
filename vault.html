@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CIVOPS Labs - Encrypted Vault</title>
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0c4a6e">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@1.89.0"></script>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/styles/labcommon.css">
+</head>
+<body class="h-screen flex flex-col">
+
+    <header class="h-14 bg-slate-900 border-b border-slate-800 flex items-center justify-between px-4 z-20 shadow-xl flex-shrink-0">
+        <div class="flex items-center gap-3">
+            <a href="index.html" class="bg-sky-900/20 p-1.5 rounded text-sky-500 border border-sky-900/50 hover:bg-sky-500 hover:text-white transition-colors" title="Voltar ao Mainframe">
+                <i data-lucide="arrow-left" class="w-5 h-5"></i>
+            </a>
+            <div>
+                <h1 class="text-sky-400 font-bold tracking-widest text-sm leading-none">CIVOPS<span class="text-slate-500">LABS</span></h1>
+                <span class="text-[10px] text-slate-600 uppercase tracking-widest">Encrypted Vault // Armazenamento Seguro</span>
+            </div>
+        </div>
+        <div class="flex items-center gap-3">
+            <button id="helpBtn" class="text-slate-500 hover:text-sky-400 transition-colors" title="Ajuda">
+                <i data-lucide="circle-help" class="w-5 h-5"></i>
+            </button>
+            <div class="hidden sm:flex items-center gap-2 text-[10px] text-emerald-500">
+                <span class="relative flex h-2 w-2">
+                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                  <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                </span>
+                AES-256-GCM
+            </div>
+        </div>
+    </header>
+
+    <nav class="flex border-b border-slate-800 bg-slate-900/50 px-2 flex-shrink-0">
+        <button class="tab-btn active px-4 py-3 text-xs font-bold uppercase tracking-wide" data-tab="encrypt">
+            <i data-lucide="lock" class="w-3 h-3 inline mr-1"></i>Encriptar
+        </button>
+        <button class="tab-btn px-4 py-3 text-xs font-bold uppercase tracking-wide" data-tab="decrypt">
+            <i data-lucide="lock-open" class="w-3 h-3 inline mr-1"></i>Descriptar
+        </button>
+    </nav>
+
+    <main id="warnBanner" class="hidden bg-amber-900/20 border-b border-amber-800 text-amber-400 text-[11px] px-4 py-2 flex-shrink-0">
+        <i data-lucide="alert-triangle" class="w-3 h-3 inline mr-1"></i>
+        Web Crypto indisponível (requer HTTPS ou localhost). Este módulo não funcionará em <span class="font-bold">file://</span>.
+    </main>
+
+    <main class="flex-1 overflow-y-auto custom-scrollbar canvas-bg">
+        <div class="max-w-3xl mx-auto p-6 space-y-6">
+
+            <div class="bg-sky-900/10 border border-sky-900/40 rounded-lg p-3 text-[10px] text-sky-400/90">
+                <i data-lucide="info" class="w-3 h-3 inline mr-1"></i>
+                Tudo acontece no seu navegador: nenhum dado ou senha é enviado para qualquer servidor. Se você perder a senha, os dados são <span class="font-bold">irrecuperáveis</span>.
+            </div>
+
+            <section id="panel-encrypt" class="space-y-4">
+                <div class="flex items-center gap-2 bg-slate-900 border border-slate-800 rounded-lg p-1 w-fit">
+                    <button id="encModeTextBtn" class="mode-btn px-4 py-1.5 text-xs font-bold rounded bg-sky-700 text-white">TEXTO</button>
+                    <button id="encModeFileBtn" class="mode-btn px-4 py-1.5 text-xs font-bold rounded text-slate-400">ARQUIVO</button>
+                </div>
+
+                <div>
+                    <label class="text-[10px] text-slate-500 uppercase tracking-widest">Senha / Passphrase</label>
+                    <div class="flex flex-col sm:flex-row gap-2 mt-1">
+                        <input type="password" id="encPassphrase" placeholder="Digite uma senha forte..." class="flex-1 rounded p-2 text-sm font-mono">
+                        <div class="flex gap-2">
+                            <button id="encTogglePass" class="bg-slate-800 border border-slate-700 text-slate-400 px-3 rounded"><i data-lucide="eye" class="w-4 h-4"></i></button>
+                            <button id="encGenPassBtn" type="button" class="flex-1 sm:flex-initial bg-slate-800 border border-slate-700 hover:border-sky-500 text-slate-300 text-[10px] px-3 rounded font-bold whitespace-nowrap">
+                                <i data-lucide="dices" class="w-3 h-3 inline mr-1"></i>GERAR SENHA FORTE
+                            </button>
+                        </div>
+                    </div>
+                    <p id="encGenPassNote" class="hidden text-[10px] text-amber-400 mt-1">
+                        <i data-lucide="alert-triangle" class="w-3 h-3 inline mr-1"></i>Guarde essa senha em lugar seguro agora. Sem ela, o conteúdo não pode ser recuperado.
+                    </p>
+                    <div class="mt-2 h-1.5 bg-slate-800 rounded overflow-hidden">
+                        <div id="encStrengthBar" class="h-full transition-all" style="width:0%"></div>
+                    </div>
+                    <p id="encStrengthLabel" class="text-[10px] text-slate-500 mt-1"></p>
+                </div>
+
+                <div id="encTextWrap">
+                    <label class="text-[10px] text-slate-500 uppercase tracking-widest">Texto a encriptar</label>
+                    <textarea id="encTextInput" rows="5" placeholder="Mensagem confidencial..." class="w-full rounded p-3 text-sm resize-none font-mono mt-1"></textarea>
+                </div>
+
+                <div id="encFileWrap" class="hidden">
+                    <div id="encDropZone" class="drop-zone rounded-lg p-10 text-center cursor-pointer">
+                        <i data-lucide="file-up" class="w-8 h-8 text-slate-500 mx-auto mb-2"></i>
+                        <p class="text-xs text-slate-400">Arraste um arquivo aqui ou clique para selecionar</p>
+                        <p id="encFileNameLabel" class="text-[10px] text-sky-400 mt-2 font-bold"></p>
+                    </div>
+                    <input type="file" id="encFileInput" class="hidden">
+                </div>
+
+                <button id="encryptBtn" class="w-full bg-sky-700 hover:bg-sky-600 text-white text-xs py-3 rounded font-bold tracking-widest">
+                    <i data-lucide="lock" class="w-3 h-3 inline mr-1"></i>ENCRIPTAR
+                </button>
+
+                <div id="encResult"></div>
+            </section>
+
+            <section id="panel-decrypt" class="hidden space-y-4">
+                <div class="flex items-center gap-2 bg-slate-900 border border-slate-800 rounded-lg p-1 w-fit">
+                    <button id="decModeTextBtn" class="mode-btn px-4 py-1.5 text-xs font-bold rounded bg-sky-700 text-white">TEXTO</button>
+                    <button id="decModeFileBtn" class="mode-btn px-4 py-1.5 text-xs font-bold rounded text-slate-400">ARQUIVO</button>
+                </div>
+
+                <div>
+                    <label class="text-[10px] text-slate-500 uppercase tracking-widest">Senha / Passphrase</label>
+                    <div class="flex gap-2 mt-1">
+                        <input type="password" id="decPassphrase" placeholder="Digite a senha usada na encriptação..." class="flex-1 rounded p-2 text-sm font-mono">
+                        <button id="decTogglePass" class="bg-slate-800 border border-slate-700 text-slate-400 px-3 rounded"><i data-lucide="eye" class="w-4 h-4"></i></button>
+                    </div>
+                </div>
+
+                <div id="decTextWrap">
+                    <label class="text-[10px] text-slate-500 uppercase tracking-widest">Bloco encriptado (CVLT1:...)</label>
+                    <textarea id="decTextInput" rows="5" placeholder="Cole aqui o bloco encriptado..." class="w-full rounded p-3 text-sm resize-none font-mono mt-1"></textarea>
+                </div>
+
+                <div id="decFileWrap" class="hidden">
+                    <div id="decDropZone" class="drop-zone rounded-lg p-10 text-center cursor-pointer">
+                        <i data-lucide="file-up" class="w-8 h-8 text-slate-500 mx-auto mb-2"></i>
+                        <p class="text-xs text-slate-400">Arraste o arquivo .cvlt aqui ou clique para selecionar</p>
+                        <p id="decFileNameLabel" class="text-[10px] text-sky-400 mt-2 font-bold"></p>
+                    </div>
+                    <input type="file" id="decFileInput" class="hidden" accept=".cvlt">
+                </div>
+
+                <button id="decryptBtn" class="w-full bg-emerald-700 hover:bg-emerald-600 text-white text-xs py-3 rounded font-bold tracking-widest">
+                    <i data-lucide="lock-open" class="w-3 h-3 inline mr-1"></i>DESCRIPTAR
+                </button>
+
+                <div id="decResult"></div>
+            </section>
+
+        </div>
+    </main>
+
+    <div id="helpModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-xl max-w-lg w-full p-6 space-y-3 fade-in-up relative">
+            <button id="helpCloseBtn" class="absolute top-3 right-3 text-slate-500 hover:text-white">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <div class="flex items-center gap-2 text-sky-400">
+                <i data-lucide="circle-help" class="w-5 h-5"></i>
+                <h3 class="font-bold text-sm uppercase tracking-wide">Como funciona</h3>
+            </div>
+            <div class="text-xs text-slate-400 leading-relaxed space-y-2">
+                <p>O Encrypted Vault usa AES-256-GCM com uma chave derivada da sua senha via PBKDF2 (250.000 iterações), tudo pelo Web Crypto API nativo do navegador. Nada é enviado para fora: a criptografia e a descriptografia acontecem localmente.</p>
+                <p>Não existe recuperação de senha. Se você esquecer a senha usada para encriptar algo, o conteúdo fica irrecuperável para sempre, de propósito: não há backdoor nem servidor que guarde a chave.</p>
+                <p>O botão "Gerar senha forte" cria uma senha aleatória longa. Guarde-a em um gerenciador de senhas ou em local seguro antes de fechar a aba.</p>
+                <p>Ao salvar no Workspace, só fica registrado que uma ação de encriptar/descriptar ocorreu (com nome de arquivo, quando houver); a senha e o conteúdo em si nunca são salvos.</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="assets/scripts/vaultscript.js"></script>
+
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js').catch(() => {});
+            });
+        }
+    </script>
+</body>
+</html>

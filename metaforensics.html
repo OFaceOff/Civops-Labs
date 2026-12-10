@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CIVOPS Labs - Metadata Forensics</title>
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0c4a6e">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@1.89.0"></script>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/styles/labcommon.css">
+</head>
+<body class="h-screen flex flex-col">
+
+    <header class="h-14 bg-slate-900 border-b border-slate-800 flex items-center justify-between px-4 z-20 shadow-xl flex-shrink-0 gap-2">
+        <div class="flex items-center gap-3 min-w-0">
+            <a href="index.html" class="bg-sky-900/20 p-1.5 rounded text-sky-500 border border-sky-900/50 hover:bg-sky-500 hover:text-white transition-colors flex-shrink-0" title="Voltar ao Mainframe">
+                <i data-lucide="arrow-left" class="w-5 h-5"></i>
+            </a>
+            <div class="min-w-0">
+                <h1 class="text-sky-400 font-bold tracking-widest text-sm leading-none">CIVOPS<span class="text-slate-500">LABS</span></h1>
+                <span class="text-[10px] text-slate-600 uppercase tracking-widest truncate block">Metadata Forensics // Perícia de Arquivo</span>
+            </div>
+        </div>
+        <div class="flex items-center gap-2 flex-shrink-0">
+            <button id="helpBtn" class="text-slate-500 hover:text-sky-400 transition-colors" title="Ajuda">
+                <i data-lucide="circle-help" class="w-5 h-5"></i>
+            </button>
+            <button onclick="document.getElementById('fileInput').click()" class="bg-sky-700 hover:bg-sky-600 text-white text-xs px-2 sm:px-3 py-1.5 rounded transition-colors flex items-center gap-2 font-bold whitespace-nowrap">
+                <i data-lucide="upload-cloud" class="w-3 h-3"></i> <span class="hidden sm:inline">CARREGAR ARQUIVO</span>
+            </button>
+        </div>
+        <input type="file" id="fileInput" class="hidden">
+    </header>
+
+    <main class="flex-1 overflow-y-auto custom-scrollbar canvas-bg">
+        <div class="max-w-4xl mx-auto p-6 space-y-4">
+
+            <div id="dropZone" class="drop-zone rounded-lg p-10 text-center cursor-pointer">
+                <i data-lucide="file-search" class="w-10 h-10 text-slate-500 mx-auto mb-3"></i>
+                <h2 class="text-sm text-slate-300 font-bold tracking-widest">ARRASTE UMA EVIDÊNCIA AQUI</h2>
+                <p class="text-xs text-slate-500 mt-1">Qualquer tipo de arquivo: imagem, documento, executável, áudio...</p>
+            </div>
+
+            <div id="resultsWrap" class="hidden space-y-4">
+
+                <div class="bg-slate-900/60 border border-slate-800 rounded-lg p-4">
+                    <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-2 flex items-center gap-2"><i data-lucide="file-text" class="w-3 h-3"></i>Informações Básicas</h3>
+                    <div id="basicInfo"></div>
+                </div>
+
+                <div class="bg-slate-900/60 border border-slate-800 rounded-lg p-4">
+                    <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-2 flex items-center gap-2"><i data-lucide="fingerprint" class="w-3 h-3"></i>Verificação de Assinatura (Magic Bytes)</h3>
+                    <div id="signatureInfo"></div>
+                </div>
+
+                <div class="bg-slate-900/60 border border-slate-800 rounded-lg p-4">
+                    <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-2 flex items-center gap-2"><i data-lucide="hash" class="w-3 h-3"></i>Hashes de Integridade</h3>
+                    <div id="hashInfo" class="space-y-2"><p class="text-[10px] text-slate-600">Calculando...</p></div>
+                </div>
+
+                <div id="exifCard" class="hidden bg-slate-900/60 border border-slate-800 rounded-lg p-4">
+                    <h3 class="text-xs font-bold text-emerald-500 uppercase tracking-widest mb-2 flex items-center gap-2"><i data-lucide="map-pin" class="w-3 h-3"></i>Metadados EXIF / GPS</h3>
+                    <div id="exifInfo"></div>
+                </div>
+
+                <div class="bg-slate-900/60 border border-slate-800 rounded-lg p-4">
+                    <div class="flex justify-between items-center mb-2">
+                        <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest flex items-center gap-2"><i data-lucide="binary" class="w-3 h-3"></i>Hex Dump</h3>
+                        <button id="loadMoreHex" class="text-[10px] text-sky-400 hover:text-sky-300 underline">ver mais 512 bytes</button>
+                    </div>
+                    <pre id="hexDump" class="hexdump bg-slate-950 border border-slate-800 rounded p-3 overflow-x-auto text-slate-400"></pre>
+                </div>
+
+                <div class="flex justify-end">
+                    <button id="metaWsSaveBtn" class="text-[10px] bg-slate-800 border border-slate-700 hover:border-emerald-500 hover:text-emerald-400 text-slate-400 px-3 py-1.5 rounded transition">
+                        <i data-lucide="save" class="w-3 h-3 inline mr-1"></i>SALVAR NO WORKSPACE
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <div id="helpModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-xl max-w-lg w-full p-6 space-y-3 fade-in-up relative">
+            <button id="helpCloseBtn" class="absolute top-3 right-3 text-slate-500 hover:text-white">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <div class="flex items-center gap-2 text-sky-400">
+                <i data-lucide="circle-help" class="w-5 h-5"></i>
+                <h3 class="font-bold text-sm uppercase tracking-wide">Como funciona</h3>
+            </div>
+            <div class="text-xs text-slate-400 leading-relaxed space-y-2">
+                <p>Carregue qualquer arquivo para ver seus metadados: tipo real (checado pelos magic bytes, não pela extensão), hashes de integridade, metadados EXIF/GPS embutidos em fotos, e um hex dump dos primeiros bytes.</p>
+                <p>A verificação de assinatura compara os primeiros bytes do arquivo com assinaturas conhecidas, útil para flagrar um arquivo disfarçado (por exemplo, um executável renomeado para .jpg).</p>
+                <p>Nada é enviado para fora: todo o processamento acontece no seu navegador.</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="assets/scripts/metaforensicsscript.js"></script>
+
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js').catch(() => {});
+            });
+        }
+    </script>
+</body>
+</html>
