@@ -1,4 +1,4 @@
-lucide.createIcons();
+lucide.createIcons({ attrs: { 'aria-hidden': 'true' } });
 
 const CIVOPS_WS_KEY = 'civops_workspace_v1';
 function civopsAddToWorkspace(entry) {
@@ -244,7 +244,7 @@ async function handleFile(file) {
     currentSha256 = null;
     const wsBtn = document.getElementById('metaWsSaveBtn');
     wsBtn.innerHTML = '<i data-lucide="save" class="w-3 h-3 inline mr-1"></i>SALVAR NO WORKSPACE';
-    lucide.createIcons();
+    lucide.createIcons({ attrs: { 'aria-hidden': 'true' } });
 
     const buf = await file.arrayBuffer();
     currentBytes = new Uint8Array(buf);
@@ -336,7 +336,7 @@ function renderExif(exif) {
     if (rows.length === 0) return;
     document.getElementById('exifCard').classList.remove('hidden');
     document.getElementById('exifInfo').innerHTML = rows.join('') + gpsLink;
-    lucide.createIcons();
+    lucide.createIcons({ attrs: { 'aria-hidden': 'true' } });
 
     function row(k, v) { return `<div class="data-row"><span class="k">${k}</span><span class="v">${escapeHtml(String(v))}</span></div>`; }
 }
@@ -363,5 +363,5 @@ document.getElementById('metaWsSaveBtn').addEventListener('click', (e) => {
         note: 'Análise de metadados de arquivo'
     });
     e.currentTarget.innerHTML = '<i data-lucide="check" class="w-3 h-3 inline mr-1"></i>SALVO';
-    lucide.createIcons();
+    lucide.createIcons({ attrs: { 'aria-hidden': 'true' } });
 });

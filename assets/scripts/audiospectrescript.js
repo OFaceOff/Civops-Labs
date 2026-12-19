@@ -1,4 +1,4 @@
-lucide.createIcons();
+lucide.createIcons({ attrs: { 'aria-hidden': 'true' } });
 
 const CIVOPS_WS_KEY = 'civops_workspace_v1';
 function civopsAddToWorkspace(entry) {
@@ -332,8 +332,8 @@ els.spectrogramCanvas.addEventListener('click', (e) => seekToX(e.clientX, els.sp
 els.playBtn.addEventListener('click', () => {
     if (els.audioEl.paused) { els.audioEl.play(); } else { els.audioEl.pause(); }
 });
-els.audioEl.addEventListener('play', () => { els.playBtn.innerHTML = '<i data-lucide="pause" class="w-4 h-4"></i>'; lucide.createIcons(); });
-els.audioEl.addEventListener('pause', () => { els.playBtn.innerHTML = '<i data-lucide="play" class="w-4 h-4"></i>'; lucide.createIcons(); });
+els.audioEl.addEventListener('play', () => { els.playBtn.innerHTML = '<i data-lucide="pause" class="w-4 h-4"></i>'; lucide.createIcons({ attrs: { 'aria-hidden': 'true' } }); });
+els.audioEl.addEventListener('pause', () => { els.playBtn.innerHTML = '<i data-lucide="play" class="w-4 h-4"></i>'; lucide.createIcons({ attrs: { 'aria-hidden': 'true' } }); });
 
 els.volumeSlider.addEventListener('input', (e) => { els.audioEl.volume = e.target.value / 100; });
 
@@ -367,5 +367,5 @@ document.getElementById('audioWsSaveBtn').addEventListener('click', (e) => {
         note: 'Análise espectral de áudio'
     });
     e.currentTarget.innerHTML = '<i data-lucide="check" class="w-3 h-3 inline mr-1"></i>SALVO';
-    lucide.createIcons();
+    lucide.createIcons({ attrs: { 'aria-hidden': 'true' } });
 });

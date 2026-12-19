@@ -13,6 +13,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@1.89.0"></script>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/styles/labcommon.css">
     <link rel="stylesheet" href="assets/styles/style.css">
 </head>
 <body class="h-screen w-screen relative flex flex-col items-center justify-center">
@@ -22,7 +23,7 @@
 
     <div id="boot-screen" class="absolute inset-0 bg-slate-950 z-50 flex flex-col items-center justify-center transition-opacity duration-1000">
         <div class="text-center space-y-6 relative z-10 w-full max-w-md px-4">
-            <h1 class="text-4xl md:text-6xl font-bold tracking-widest text-sky-500 mb-2 glitch-effect">
+            <h1 class="text-4xl md:text-6xl font-bold tracking-widest text-sky-500 mb-2 glitch-effect" data-text="CIVOPSLABS">
                 CIVOPS<span class="text-slate-600">LABS</span>
             </h1>
             <p class="text-xs tracking-[0.3em] text-slate-500 uppercase">Forensic Intelligence Unit</p>
@@ -31,7 +32,7 @@
                 <div id="progress-bar-el" class="h-full bg-sky-500 progress-bar"></div>
             </div>
 
-            <div class="text-left font-mono text-[10px] text-slate-600 mt-4 h-16 overflow-hidden space-y-1">
+            <div class="text-left font-mono text-[10px] text-slate-400 mt-4 h-16 overflow-hidden space-y-1">
                 <div id="term-line-1" class="opacity-0">> INIT_KERNEL... OK</div>
                 <div id="term-line-2" class="opacity-0">> LOADING_MODULES [FORENSIC, GEO, CRYPTO]... OK</div>
                 <div id="term-line-3" class="opacity-0">> ESTABLISHING SECURE CONNECTION...</div>
@@ -68,7 +69,7 @@
                 </div>
                 <div>
                     <h1 class="text-sky-400 font-bold tracking-widest text-sm leading-none">CIVOPS<span class="text-slate-500">LABS</span></h1>
-                    <span class="text-[10px] text-slate-600 uppercase tracking-widest">System Online</span>
+                    <span class="text-[10px] text-slate-400 uppercase tracking-widest">System Online</span>
                 </div>
             </div>
 
@@ -103,11 +104,11 @@
 
                         <a href="photorev.html" class="app-card group border border-slate-700 rounded-lg p-6 flex flex-col items-center justify-center gap-4 text-center cursor-pointer relative overflow-hidden">
                             <div class="absolute inset-0 bg-sky-900/10 opacity-0 group-hover:opacity-100 transition-opacity"></div>
-                            <div class="icon-box w-16 h-16 rounded-2xl bg-slate-950 border border-slate-600 flex items-center justify-center text-sky-400 group-hover:scale-110 transition-transform duration-300 shadow-lg">
-                                <i data-lucide="scan-eye" class="w-8 h-8"></i>
+                            <div class="icon-box w-14 h-14 rounded-2xl bg-slate-950 border border-slate-600 flex items-center justify-center text-sky-400 group-hover:scale-110 transition-transform duration-300 shadow-lg">
+                                <i data-lucide="scan-eye" class="w-6 h-6"></i>
                             </div>
                             <div>
-                                <h3 class="text-sky-100 font-bold text-sm tracking-wide">Photo Reveal</h3>
+                                <h3 class="text-sky-100 font-bold text-xs tracking-wide">Photo Reveal</h3>
                                 <p class="text-[10px] text-slate-500 mt-1 group-hover:text-sky-400/80">Esteganografia & Análise</p>
                             </div>
                             <div class="absolute top-2 right-2 w-2 h-2 bg-emerald-500 rounded-full shadow-[0_0_5px_#10b981]"></div>
@@ -120,7 +121,7 @@
                             </div>
                             <div>
                                 <h3 class="text-amber-200 font-bold text-xs tracking-wide">Audio Spectre</h3>
-                                <p class="text-[9px] text-slate-500 mt-1 group-hover:text-amber-400/80">Análise Espectral</p>
+                                <p class="text-[10px] text-slate-500 mt-1 group-hover:text-amber-400/80">Análise Espectral</p>
                             </div>
                             <div class="absolute top-2 right-2 w-2 h-2 bg-emerald-500 rounded-full shadow-[0_0_5px_#10b981]"></div>
                         </a>
@@ -132,7 +133,7 @@
                             </div>
                             <div>
                                 <h3 class="text-emerald-200 font-bold text-xs tracking-wide">Geo-INT Lookup</h3>
-                                <p class="text-[9px] text-slate-500 mt-1 group-hover:text-emerald-400/80">IP &amp; DNS Intel</p>
+                                <p class="text-[10px] text-slate-500 mt-1 group-hover:text-emerald-400/80">IP &amp; DNS Intel</p>
                             </div>
                             <div class="absolute top-2 right-2 w-2 h-2 bg-emerald-500 rounded-full shadow-[0_0_5px_#10b981]"></div>
                         </a>
@@ -144,7 +145,7 @@
                             </div>
                             <div>
                                 <h3 class="text-red-200 font-bold text-xs tracking-wide">Hash Lab</h3>
-                                <p class="text-[9px] text-slate-500 mt-1 group-hover:text-red-400/80">Hash &amp; Dicionário</p>
+                                <p class="text-[10px] text-slate-500 mt-1 group-hover:text-red-400/80">Hash &amp; Dicionário</p>
                             </div>
                             <div class="absolute top-2 right-2 w-2 h-2 bg-emerald-500 rounded-full shadow-[0_0_5px_#10b981]"></div>
                         </a>
@@ -156,7 +157,7 @@
                             </div>
                             <div>
                                 <h3 class="text-pink-200 font-bold text-xs tracking-wide">Digital Fingerprint</h3>
-                                <p class="text-[9px] text-slate-500 mt-1 group-hover:text-pink-400/80">Identidade Digital</p>
+                                <p class="text-[10px] text-slate-500 mt-1 group-hover:text-pink-400/80">Identidade Digital</p>
                             </div>
                             <div class="absolute top-2 right-2 w-2 h-2 bg-emerald-500 rounded-full shadow-[0_0_5px_#10b981]"></div>
                         </a>
@@ -168,7 +169,7 @@
                             </div>
                             <div>
                                 <h3 class="text-slate-100 font-bold text-xs tracking-wide">Metadata Forensics</h3>
-                                <p class="text-[9px] text-slate-500 mt-1 group-hover:text-slate-300">Perícia de Arquivo</p>
+                                <p class="text-[10px] text-slate-500 mt-1 group-hover:text-slate-300">Perícia de Arquivo</p>
                             </div>
                             <div class="absolute top-2 right-2 w-2 h-2 bg-emerald-500 rounded-full shadow-[0_0_5px_#10b981]"></div>
                         </a>
@@ -180,7 +181,7 @@
                             </div>
                             <div>
                                 <h3 class="text-indigo-200 font-bold text-xs tracking-wide">Encrypted Vault</h3>
-                                <p class="text-[9px] text-slate-500 mt-1 group-hover:text-indigo-400/80">Armazenamento Seguro</p>
+                                <p class="text-[10px] text-slate-500 mt-1 group-hover:text-indigo-400/80">Armazenamento Seguro</p>
                             </div>
                             <div class="absolute top-2 right-2 w-2 h-2 bg-emerald-500 rounded-full shadow-[0_0_5px_#10b981]"></div>
                         </a>
@@ -192,7 +193,7 @@
                             </div>
                             <div>
                                 <h3 class="text-teal-200 font-bold text-xs tracking-wide">Dork Builder</h3>
-                                <p class="text-[9px] text-slate-500 mt-1 group-hover:text-teal-400/80">Busca Avançada OSINT</p>
+                                <p class="text-[10px] text-slate-500 mt-1 group-hover:text-teal-400/80">Busca Avançada OSINT</p>
                             </div>
                             <div class="absolute top-2 right-2 w-2 h-2 bg-emerald-500 rounded-full shadow-[0_0_5px_#10b981]"></div>
                         </a>
@@ -204,7 +205,7 @@
                             </div>
                             <div>
                                 <h3 class="text-orange-200 font-bold text-xs tracking-wide">Username Intelligence</h3>
-                                <p class="text-[9px] text-slate-500 mt-1 group-hover:text-orange-400/80">Varredura de Perfis</p>
+                                <p class="text-[10px] text-slate-500 mt-1 group-hover:text-orange-400/80">Varredura de Perfis</p>
                             </div>
                             <div class="absolute top-2 right-2 w-2 h-2 bg-emerald-500 rounded-full shadow-[0_0_5px_#10b981]"></div>
                         </a>
@@ -216,7 +217,7 @@
                             </div>
                             <div>
                                 <h3 class="text-violet-200 font-bold text-xs tracking-wide">Investigation Workspace</h3>
-                                <p class="text-[9px] text-slate-500 mt-1 group-hover:text-violet-400/80">Central de Inteligência</p>
+                                <p class="text-[10px] text-slate-500 mt-1 group-hover:text-violet-400/80">Central de Inteligência</p>
                             </div>
                             <div class="absolute top-2 right-2 w-2 h-2 bg-emerald-500 rounded-full shadow-[0_0_5px_#10b981]"></div>
                         </a>
@@ -228,7 +229,7 @@
                             </div>
                             <div>
                                 <h3 class="text-cyan-200 font-bold text-xs tracking-wide">Relation Graph</h3>
-                                <p class="text-[9px] text-slate-500 mt-1 group-hover:text-cyan-400/80">Mapa de Conexões</p>
+                                <p class="text-[10px] text-slate-500 mt-1 group-hover:text-cyan-400/80">Mapa de Conexões</p>
                             </div>
                             <div class="absolute top-2 right-2 w-2 h-2 bg-emerald-500 rounded-full shadow-[0_0_5px_#10b981]"></div>
                         </a>
@@ -239,7 +240,8 @@
                             </div>
                             <div>
                                 <h3 class="text-slate-300 font-bold text-xs tracking-wide">Packet Sniffer</h3>
-                                <p class="text-[9px] text-slate-600 mt-1">Interceptação Wi-Fi</p>
+                                <p class="text-[10px] text-slate-400 mt-1">Interceptação Wi-Fi</p>
+                                <span class="inline-block mt-2 text-[10px] font-bold uppercase tracking-widest text-slate-400 border border-slate-700 rounded px-2 py-0.5">Em breve</span>
                             </div>
                         </div>
 
@@ -249,7 +251,8 @@
                             </div>
                             <div>
                                 <h3 class="text-slate-300 font-bold text-xs tracking-wide">Drone Link</h3>
-                                <p class="text-[9px] text-slate-600 mt-1">Vigilância Aérea</p>
+                                <p class="text-[10px] text-slate-400 mt-1">Vigilância Aérea</p>
+                                <span class="inline-block mt-2 text-[10px] font-bold uppercase tracking-widest text-slate-400 border border-slate-700 rounded px-2 py-0.5">Em breve</span>
                             </div>
                         </div>
 
@@ -259,7 +262,8 @@
                             </div>
                             <div>
                                 <h3 class="text-slate-300 font-bold text-xs tracking-wide">Network Topology</h3>
-                                <p class="text-[9px] text-slate-600 mt-1">Mapeamento de Rede</p>
+                                <p class="text-[10px] text-slate-400 mt-1">Mapeamento de Rede</p>
+                                <span class="inline-block mt-2 text-[10px] font-bold uppercase tracking-widest text-slate-400 border border-slate-700 rounded px-2 py-0.5">Em breve</span>
                             </div>
                         </div>
 
@@ -269,7 +273,8 @@
                             </div>
                             <div>
                                 <h3 class="text-slate-300 font-bold text-xs tracking-wide">Satellite Uplink</h3>
-                                <p class="text-[9px] text-slate-600 mt-1">Conexão Orbital</p>
+                                <p class="text-[10px] text-slate-400 mt-1">Conexão Orbital</p>
+                                <span class="inline-block mt-2 text-[10px] font-bold uppercase tracking-widest text-slate-400 border border-slate-700 rounded px-2 py-0.5">Em breve</span>
                             </div>
                         </div>
 
@@ -280,7 +285,7 @@
                             </div>
                             <div>
                                 <h3 class="text-blue-200 font-bold text-xs tracking-wide">Idle Mode</h3>
-                                <p class="text-[9px] text-slate-500 mt-1 group-hover:text-blue-400/80">Modo Standby</p>
+                                <p class="text-[10px] text-slate-500 mt-1 group-hover:text-blue-400/80">Modo Standby</p>
                             </div>
                             <div class="absolute top-2 right-2 w-2 h-2 bg-emerald-500 rounded-full shadow-[0_0_5px_#10b981]"></div>
                         </div>
@@ -290,8 +295,8 @@
                 </div>
 
                 <div class="h-8 border-t border-slate-800 bg-slate-900/50 rounded-b-xl flex items-center justify-between px-4">
-                    <span class="text-[9px] text-slate-600">CONNECTED: 192.168.0.X</span>
-                    <span class="text-[9px] text-slate-600">SECURE SHELL</span>
+                    <span class="text-[10px] text-slate-400">CONNECTED: 192.168.0.X</span>
+                    <span class="text-[10px] text-slate-400">SECURE SHELL</span>
                 </div>
             </div>
         </main>

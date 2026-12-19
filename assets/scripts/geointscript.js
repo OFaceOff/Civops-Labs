@@ -1,4 +1,4 @@
-lucide.createIcons();
+lucide.createIcons({ attrs: { 'aria-hidden': 'true' } });
 
 const CIVOPS_WS_KEY = 'civops_workspace_v1';
 function civopsAddToWorkspace(entry) {
@@ -136,7 +136,7 @@ async function runGeoLookup(ipOverride) {
                 </div>` : ''}
                 <div class="pt-2 border-t border-slate-800 flex justify-end">${wsButton('geoWsSaveBtn')}</div>
             </div>`;
-        lucide.createIcons();
+        lucide.createIcons({ attrs: { 'aria-hidden': 'true' } });
 
         document.getElementById('geoWsSaveBtn').addEventListener('click', (e) => {
             civopsAddToWorkspace({
@@ -147,7 +147,7 @@ async function runGeoLookup(ipOverride) {
                 note: 'Geolocalização de IP (aproximada)'
             });
             e.currentTarget.innerHTML = '<i data-lucide="check" class="w-3 h-3 inline mr-1"></i>SALVO';
-            lucide.createIcons();
+            lucide.createIcons({ attrs: { 'aria-hidden': 'true' } });
         });
 
         addGeoHistory('ip', data.ip || ip || 'IP próprio');
@@ -367,7 +367,7 @@ document.getElementById('dnsLookupBtn').addEventListener('click', async () => {
                 </button>` : ''}
                 <div class="pt-2 border-t border-slate-800 flex justify-end">${wsButton('dnsWsSaveBtn')}</div>
             </div>`;
-        lucide.createIcons();
+        lucide.createIcons({ attrs: { 'aria-hidden': 'true' } });
 
         if (firstIp) {
             document.getElementById('geolocateFirstIp').addEventListener('click', () => {
@@ -385,7 +385,7 @@ document.getElementById('dnsLookupBtn').addEventListener('click', async () => {
                 note: 'Resolução de DNS'
             });
             e.currentTarget.innerHTML = '<i data-lucide="check" class="w-3 h-3 inline mr-1"></i>SALVO';
-            lucide.createIcons();
+            lucide.createIcons({ attrs: { 'aria-hidden': 'true' } });
         });
 
         addGeoHistory('domain', domain);

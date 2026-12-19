@@ -1,4 +1,4 @@
-lucide.createIcons();
+lucide.createIcons({ attrs: { 'aria-hidden': 'true' } });
 
 const CIVOPS_WS_KEY = 'civops_workspace_v1';
 
@@ -68,7 +68,7 @@ function renderList() {
         </div>
     `).join('');
 
-    lucide.createIcons();
+    lucide.createIcons({ attrs: { 'aria-hidden': 'true' } });
     container.querySelectorAll('.wsDeleteBtn').forEach(btn => {
         btn.addEventListener('click', () => {
             const id = btn.dataset.id;

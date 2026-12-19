@@ -1,4 +1,4 @@
-lucide.createIcons();
+lucide.createIcons({ attrs: { 'aria-hidden': 'true' } });
 
 // ---------- Workspace helper (shared schema with Investigation Workspace) ----------
 function civopsAddToWorkspace(entry) {
@@ -83,7 +83,7 @@ function renderHistory() {
         `;
         container.appendChild(row);
     });
-    lucide.createIcons();
+    lucide.createIcons({ attrs: { 'aria-hidden': 'true' } });
     container.querySelectorAll('.hist-open').forEach(btn => {
         btn.addEventListener('click', () => {
             window.open('https://www.google.com/search?q=' + btn.dataset.dork, '_blank');
@@ -306,7 +306,7 @@ document.getElementById('toggleRefBtn').addEventListener('click', () => {
     const chevron = document.getElementById('refChevron');
     ref.classList.toggle('hidden');
     chevron.setAttribute('data-lucide', ref.classList.contains('hidden') ? 'chevron-down' : 'chevron-up');
-    lucide.createIcons();
+    lucide.createIcons({ attrs: { 'aria-hidden': 'true' } });
 });
 
 function openSearch(baseUrl) {
@@ -346,7 +346,7 @@ document.getElementById('saveToWorkspace').addEventListener('click', () => {
     const btn = document.getElementById('saveToWorkspace');
     const original = btn.innerHTML;
     btn.textContent = 'SALVO!';
-    setTimeout(() => { btn.innerHTML = original; lucide.createIcons(); }, 1500);
+    setTimeout(() => { btn.innerHTML = original; lucide.createIcons({ attrs: { 'aria-hidden': 'true' } }); }, 1500);
 });
 
 // ---------- Help modal ----------

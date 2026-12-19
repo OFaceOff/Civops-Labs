@@ -61,7 +61,7 @@
             <section id="panel-geo" class="space-y-4">
                 <div class="bg-slate-900/60 border border-slate-800 rounded-lg p-4 space-y-3">
                     <div class="flex flex-col sm:flex-row gap-2">
-                        <input type="text" id="geoIpInput" placeholder="IP (deixe em branco para consultar o seu)" class="flex-1 rounded p-2 text-xs font-mono">
+                        <input type="text" id="geoIpInput" aria-label="Endereço IP para consultar (em branco consulta o seu)" placeholder="IP (deixe em branco para consultar o seu)" class="flex-1 rounded p-2 text-xs font-mono">
                         <div class="flex gap-2">
                             <button id="geoLookupBtn" class="flex-1 sm:flex-initial bg-sky-700 hover:bg-sky-600 text-white text-xs px-4 py-2 rounded font-bold">CONSULTAR</button>
                             <button id="geoRdapBtn" class="flex-1 sm:flex-initial bg-slate-800 border border-slate-700 hover:border-sky-500 text-slate-300 text-xs px-4 py-2 rounded font-bold">RDAP</button>
@@ -74,7 +74,7 @@
                 <div class="bg-slate-900/60 border border-slate-800 rounded-lg p-4 space-y-3">
                     <h2 class="text-xs font-bold text-slate-400 uppercase tracking-widest">DNS Reverso (PTR)</h2>
                     <div class="flex flex-col sm:flex-row gap-2">
-                        <input type="text" id="ptrIpInput" placeholder="ex: 1.1.1.1" class="flex-1 rounded p-2 text-xs font-mono">
+                        <input type="text" id="ptrIpInput" aria-label="IP para resolver DNS reverso (PTR)" placeholder="ex: 1.1.1.1" class="flex-1 rounded p-2 text-xs font-mono">
                         <button id="ptrLookupBtn" class="bg-slate-800 border border-slate-700 hover:border-sky-500 text-slate-300 text-xs px-4 py-2 rounded font-bold">RESOLVER PTR</button>
                     </div>
                     <div id="ptrResult"></div>
@@ -84,7 +84,7 @@
             <section id="panel-dns" class="hidden space-y-4">
                 <div class="bg-slate-900/60 border border-slate-800 rounded-lg p-4 space-y-3">
                     <div class="flex flex-col sm:flex-row gap-2">
-                        <input type="text" id="dnsDomainInput" placeholder="exemplo.com" class="flex-1 rounded p-2 text-xs font-mono">
+                        <input type="text" id="dnsDomainInput" aria-label="Domínio para consulta DNS" placeholder="exemplo.com" class="flex-1 rounded p-2 text-xs font-mono">
                         <div class="flex gap-2">
                             <button id="dnsLookupBtn" class="flex-1 sm:flex-initial bg-sky-700 hover:bg-sky-600 text-white text-xs px-4 py-2 rounded font-bold">RESOLVER</button>
                             <button id="dnsRdapBtn" class="flex-1 sm:flex-initial bg-slate-800 border border-slate-700 hover:border-sky-500 text-slate-300 text-xs px-4 py-2 rounded font-bold">RDAP</button>

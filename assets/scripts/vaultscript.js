@@ -1,4 +1,4 @@
-lucide.createIcons();
+lucide.createIcons({ attrs: { 'aria-hidden': 'true' } });
 
 const hasSubtle = !!(window.crypto && window.crypto.subtle);
 if (!hasSubtle) document.getElementById('warnBanner').classList.remove('hidden');
@@ -75,7 +75,7 @@ function wireTogglePass(btnId, inputId) {
         const show = input.type === 'password';
         input.type = show ? 'text' : 'password';
         btn.innerHTML = show ? '<i data-lucide="eye-off" class="w-4 h-4"></i>' : '<i data-lucide="eye" class="w-4 h-4"></i>';
-        lucide.createIcons();
+        lucide.createIcons({ attrs: { 'aria-hidden': 'true' } });
     });
 }
 wireTogglePass('encTogglePass', 'encPassphrase');
@@ -263,7 +263,7 @@ document.getElementById('encryptBtn').addEventListener('click', async () => {
             document.getElementById('encWsSaveBtn').addEventListener('click', (e) => {
                 civopsAddToWorkspace({ source: 'Encrypted Vault', query: 'Texto', result: 'Texto encriptado com sucesso (AES-256-GCM)', confidence: 'confirmado', note: 'Nenhuma senha ou conteúdo foi salvo, apenas o registro da ação.' });
                 e.currentTarget.innerHTML = '<i data-lucide="check" class="w-3 h-3 inline mr-1"></i>REGISTRADO';
-                lucide.createIcons();
+                lucide.createIcons({ attrs: { 'aria-hidden': 'true' } });
             });
         } else {
             if (!encFile) { resultEl.innerHTML = '<p class="text-[10px] text-slate-500 mt-2">Selecione um arquivo.</p>'; return; }
@@ -274,11 +274,11 @@ document.getElementById('encryptBtn').addEventListener('click', async () => {
             resultEl.innerHTML = `<div class="p-3 rounded bg-emerald-900/30 border border-emerald-800 text-emerald-400 text-xs mt-2">
                 Download iniciado: <span class="font-mono">${encFile.name}.cvlt</span></div>
                 ${wsLogButton('encFileWsSaveBtn')}`;
-            lucide.createIcons();
+            lucide.createIcons({ attrs: { 'aria-hidden': 'true' } });
             document.getElementById('encFileWsSaveBtn').addEventListener('click', (e) => {
                 civopsAddToWorkspace({ source: 'Encrypted Vault', query: encFile.name, result: 'Arquivo encriptado com sucesso (AES-256-GCM)', confidence: 'confirmado', note: 'Nenhuma senha ou conteúdo foi salvo, apenas o registro da ação.' });
                 e.currentTarget.innerHTML = '<i data-lucide="check" class="w-3 h-3 inline mr-1"></i>REGISTRADO';
-                lucide.createIcons();
+                lucide.createIcons({ attrs: { 'aria-hidden': 'true' } });
             });
         }
     } catch (e) {
@@ -308,11 +308,11 @@ document.getElementById('decryptBtn').addEventListener('click', async () => {
                 <label class="text-[10px] text-emerald-500 uppercase tracking-widest mt-2 block">Texto decriptado</label>
                 <textarea rows="5" readonly class="w-full rounded p-3 text-xs font-mono mt-1 bg-slate-950 border-emerald-900">${plainText.replace(/</g,'&lt;')}</textarea>
                 ${wsLogButton('decWsSaveBtn')}`;
-            lucide.createIcons();
+            lucide.createIcons({ attrs: { 'aria-hidden': 'true' } });
             document.getElementById('decWsSaveBtn').addEventListener('click', (e) => {
                 civopsAddToWorkspace({ source: 'Encrypted Vault', query: 'Texto', result: 'Texto descriptado com sucesso', confidence: 'confirmado', note: 'Nenhuma senha ou conteúdo foi salvo, apenas o registro da ação.' });
                 e.currentTarget.innerHTML = '<i data-lucide="check" class="w-3 h-3 inline mr-1"></i>REGISTRADO';
-                lucide.createIcons();
+                lucide.createIcons({ attrs: { 'aria-hidden': 'true' } });
             });
         } else {
             if (!decFile) { resultEl.innerHTML = '<p class="text-[10px] text-slate-500 mt-2">Selecione o arquivo .cvlt.</p>'; return; }
@@ -323,11 +323,11 @@ document.getElementById('decryptBtn').addEventListener('click', async () => {
             resultEl.innerHTML = `<div class="p-3 rounded bg-emerald-900/30 border border-emerald-800 text-emerald-400 text-xs mt-2">
                 Arquivo restaurado e baixado: <span class="font-mono">${meta.name}</span></div>
                 ${wsLogButton('decFileWsSaveBtn')}`;
-            lucide.createIcons();
+            lucide.createIcons({ attrs: { 'aria-hidden': 'true' } });
             document.getElementById('decFileWsSaveBtn').addEventListener('click', (e) => {
                 civopsAddToWorkspace({ source: 'Encrypted Vault', query: meta.name, result: 'Arquivo descriptado com sucesso', confidence: 'confirmado', note: 'Nenhuma senha ou conteúdo foi salvo, apenas o registro da ação.' });
                 e.currentTarget.innerHTML = '<i data-lucide="check" class="w-3 h-3 inline mr-1"></i>REGISTRADO';
-                lucide.createIcons();
+                lucide.createIcons({ attrs: { 'aria-hidden': 'true' } });
             });
         }
     } catch (e) {

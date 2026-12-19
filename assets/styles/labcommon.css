@@ -27,8 +27,8 @@ body {
     border: 3px solid #1e293b;
     border-radius: 50%;
     border-top: 3px solid #0ea5e9;
-    width: 20px;
-    height: 20px;
+    width: 24px;
+    height: 24px;
     animation: spin 1s linear infinite;
 }
 @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
@@ -83,7 +83,7 @@ body {
     font-size: 11px;
 }
 .data-row:last-child { border-bottom: none; }
-.data-row .k { color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; flex-shrink: 0; }
+.data-row .k { color: #94a3b8; text-transform: uppercase; letter-spacing: 0.05em; flex-shrink: 0; }
 .data-row .v { color: #e2e8f0; text-align: right; word-break: break-all; }
 
 .hash-row {
@@ -138,4 +138,39 @@ input[type="text"]:focus, input[type="password"]:focus, input[type="number"]:foc
 @keyframes fadeInUp {
     from { opacity: 0; transform: translateY(6px); }
     to { opacity: 1; transform: translateY(0); }
+}
+
+.glitch-effect {
+    position: relative;
+}
+.glitch-effect::before,
+.glitch-effect::after {
+    content: attr(data-text);
+    position: absolute;
+    inset: 0;
+    background: inherit;
+}
+.glitch-effect::before {
+    left: 2px;
+    text-shadow: -1px 0 #f43f5e;
+    animation: glitch-1 3.5s infinite linear alternate-reverse;
+}
+.glitch-effect::after {
+    left: -2px;
+    text-shadow: -1px 0 #22d3ee, 1px 0 #38bdf8;
+    animation: glitch-2 4.5s infinite linear alternate-reverse;
+}
+@keyframes glitch-1 {
+    0%, 92%, 100% { clip-path: inset(0 0 0 0); opacity: 0; }
+    93% { clip-path: inset(10% 0 70% 0); opacity: 1; }
+    94% { clip-path: inset(60% 0 15% 0); opacity: 1; }
+    95% { clip-path: inset(30% 0 45% 0); opacity: 1; }
+    96% { clip-path: inset(0 0 0 0); opacity: 0; }
+}
+@keyframes glitch-2 {
+    0%, 90%, 100% { clip-path: inset(0 0 0 0); opacity: 0; }
+    91% { clip-path: inset(70% 0 5% 0); opacity: 1; }
+    92% { clip-path: inset(20% 0 55% 0); opacity: 1; }
+    93% { clip-path: inset(45% 0 25% 0); opacity: 1; }
+    94% { clip-path: inset(0 0 0 0); opacity: 0; }
 }

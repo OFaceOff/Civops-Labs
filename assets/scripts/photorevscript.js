@@ -1,4 +1,4 @@
-lucide.createIcons();
+lucide.createIcons({ attrs: { 'aria-hidden': 'true' } });
 
 const CIVOPS_WS_KEY = 'civops_workspace_v1';
 function civopsAddToWorkspace(entry) {
@@ -647,8 +647,8 @@ if (wsSaveBtn) {
             note: 'Ajustes de revelação de imagem aplicados'
         });
         wsSaveBtn.innerHTML = '<i data-lucide="check" class="w-3 h-3"></i> SALVO';
-        lucide.createIcons();
-        setTimeout(() => { wsSaveBtn.innerHTML = '<i data-lucide="save" class="w-3 h-3"></i> SALVAR NO WORKSPACE'; lucide.createIcons(); }, 1500);
+        lucide.createIcons({ attrs: { 'aria-hidden': 'true' } });
+        setTimeout(() => { wsSaveBtn.innerHTML = '<i data-lucide="save" class="w-3 h-3"></i> SALVAR NO WORKSPACE'; lucide.createIcons({ attrs: { 'aria-hidden': 'true' } }); }, 1500);
     });
 }
 

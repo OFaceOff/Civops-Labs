@@ -1,4 +1,4 @@
-lucide.createIcons();
+lucide.createIcons({ attrs: { 'aria-hidden': 'true' } });
 
 const CIVOPS_WS_KEY = 'civops_workspace_v1';
 function civopsAddToWorkspace(entry) {
@@ -208,7 +208,7 @@ document.getElementById('fontsInfo').innerHTML = detectedFonts.length
                 <i data-lucide="save" class="w-3 h-3 inline mr-1"></i>SALVAR NO WORKSPACE
             </button>
         </div>`;
-    lucide.createIcons();
+    lucide.createIcons({ attrs: { 'aria-hidden': 'true' } });
     document.getElementById('fpWsSaveBtn').addEventListener('click', (e) => {
         civopsAddToWorkspace({
             source: 'Digital Fingerprint',
@@ -218,6 +218,6 @@ document.getElementById('fontsInfo').innerHTML = detectedFonts.length
             note: 'Impressão digital do navegador coletada localmente'
         });
         e.currentTarget.innerHTML = '<i data-lucide="check" class="w-3 h-3 inline mr-1"></i>SALVO';
-        lucide.createIcons();
+        lucide.createIcons({ attrs: { 'aria-hidden': 'true' } });
     });
 })();

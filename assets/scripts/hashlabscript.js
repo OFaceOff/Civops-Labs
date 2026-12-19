@@ -1,4 +1,4 @@
-lucide.createIcons();
+lucide.createIcons({ attrs: { 'aria-hidden': 'true' } });
 
 const CIVOPS_WS_KEY = 'civops_workspace_v1';
 function civopsAddToWorkspace(entry) {
@@ -182,7 +182,7 @@ async function computeAll(bytes) {
     const btnWrap = document.createElement('div');
     btnWrap.innerHTML = wsSaveBtnHtml('hashGenWsSaveBtn');
     wrap.appendChild(btnWrap);
-    lucide.createIcons();
+    lucide.createIcons({ attrs: { 'aria-hidden': 'true' } });
     document.getElementById('hashGenWsSaveBtn').addEventListener('click', (e) => {
         civopsAddToWorkspace({
             source: 'Hash Lab',
@@ -192,7 +192,7 @@ async function computeAll(bytes) {
             note: 'Hashes gerados localmente'
         });
         e.currentTarget.innerHTML = '<i data-lucide="check" class="w-3 h-3 inline mr-1"></i>SALVO';
-        lucide.createIcons();
+        lucide.createIcons({ attrs: { 'aria-hidden': 'true' } });
     });
 }
 
@@ -236,11 +236,11 @@ document.getElementById('compareBtn').addEventListener('click', () => {
         ${match ? 'MATCH: hashes idênticos' : 'NO MATCH: hashes diferentes'}
     </div>
     ${wsSaveBtnHtml('compareWsSaveBtn')}`;
-    lucide.createIcons();
+    lucide.createIcons({ attrs: { 'aria-hidden': 'true' } });
     document.getElementById('compareWsSaveBtn').addEventListener('click', (e) => {
         civopsAddToWorkspace({ source: 'Hash Lab', query: `${a} vs ${b}`, result: match ? 'Hashes idênticos (MATCH)' : 'Hashes diferentes (NO MATCH)', confidence: 'confirmado', note: 'Comparação de dois hashes' });
         e.currentTarget.innerHTML = '<i data-lucide="check" class="w-3 h-3 inline mr-1"></i>SALVO';
-        lucide.createIcons();
+        lucide.createIcons({ attrs: { 'aria-hidden': 'true' } });
     });
 });
 
@@ -279,11 +279,11 @@ document.getElementById('verifyFileBtn').addEventListener('click', async () => {
                 </div>
                 ${wsSaveBtnHtml('verifyWsSaveBtn')}
             </div>`;
-        lucide.createIcons();
+        lucide.createIcons({ attrs: { 'aria-hidden': 'true' } });
         document.getElementById('verifyWsSaveBtn').addEventListener('click', (e) => {
             civopsAddToWorkspace({ source: 'Hash Lab', query: verifyFile.name, result: match ? `Íntegro (${algo} confere)` : `Alerta: ${algo} não confere`, confidence: 'confirmado', note: 'Verificação de integridade de arquivo' });
             e.currentTarget.innerHTML = '<i data-lucide="check" class="w-3 h-3 inline mr-1"></i>SALVO';
-            lucide.createIcons();
+            lucide.createIcons({ attrs: { 'aria-hidden': 'true' } });
         });
     } catch (e) {
         resEl.innerHTML = `<p class="text-[10px] text-red-500 mt-2">${e.message}</p>`;
@@ -319,11 +319,11 @@ document.getElementById('identifyBtn').addEventListener('click', () => {
         rows.push(`<div class="data-row"><span class="k">Algoritmo provável</span><span class="v text-slate-500">Não é um hash hexadecimal padrão; pode ser bcrypt/argon2/base64 encoded</span></div>`);
     }
     el.innerHTML = `<div class="bg-slate-950/50 border border-slate-800 rounded-lg p-3 mt-2">${rows.join('')}${wsSaveBtnHtml('identifyWsSaveBtn')}</div>`;
-    lucide.createIcons();
+    lucide.createIcons({ attrs: { 'aria-hidden': 'true' } });
     document.getElementById('identifyWsSaveBtn').addEventListener('click', (e) => {
         civopsAddToWorkspace({ source: 'Hash Lab', query: val, result: found ? `Provável ${found.name}` : (isHex ? 'Formato hex não reconhecido' : 'Não é hex padrão'), confidence: 'possivel', note: 'Identificação de algoritmo por formato' });
         e.currentTarget.innerHTML = '<i data-lucide="check" class="w-3 h-3 inline mr-1"></i>SALVO';
-        lucide.createIcons();
+        lucide.createIcons({ attrs: { 'aria-hidden': 'true' } });
     });
 });
 
@@ -423,11 +423,11 @@ document.getElementById('crackStartBtn').addEventListener('click', async () => {
         resultEl.innerHTML = `<div class="p-3 rounded bg-emerald-900/30 border border-emerald-800 text-emerald-400 text-xs font-bold">
             SENHA ENCONTRADA: <span class="font-mono text-emerald-300">${found}</span> em ${elapsed}s</div>
             ${wsSaveBtnHtml('crackWsSaveBtn')}`;
-        lucide.createIcons();
+        lucide.createIcons({ attrs: { 'aria-hidden': 'true' } });
         document.getElementById('crackWsSaveBtn').addEventListener('click', (e) => {
             civopsAddToWorkspace({ source: 'Hash Lab', query: target, result: `Senha: ${found} (via dicionário, ${algo})`, confidence: 'confirmado', note: 'Resultado de ataque de dicionário local' });
             e.currentTarget.innerHTML = '<i data-lucide="check" class="w-3 h-3 inline mr-1"></i>SALVO';
-            lucide.createIcons();
+            lucide.createIcons({ attrs: { 'aria-hidden': 'true' } });
         });
     } else if (crackAbort) {
         resultEl.innerHTML = `<div class="p-3 rounded bg-slate-800 border border-slate-700 text-slate-400 text-xs">Ataque interrompido pelo operador.</div>`;

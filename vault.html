@@ -70,7 +70,7 @@
                 </div>
 
                 <div>
-                    <label class="text-[10px] text-slate-500 uppercase tracking-widest">Senha / Passphrase</label>
+                    <label for="encPassphrase" class="text-[10px] text-slate-500 uppercase tracking-widest">Senha / Passphrase</label>
                     <div class="flex flex-col sm:flex-row gap-2 mt-1">
                         <input type="password" id="encPassphrase" placeholder="Digite uma senha forte..." class="flex-1 rounded p-2 text-sm font-mono">
                         <div class="flex gap-2">
@@ -90,7 +90,7 @@
                 </div>
 
                 <div id="encTextWrap">
-                    <label class="text-[10px] text-slate-500 uppercase tracking-widest">Texto a encriptar</label>
+                    <label for="encTextInput" class="text-[10px] text-slate-500 uppercase tracking-widest">Texto a encriptar</label>
                     <textarea id="encTextInput" rows="5" placeholder="Mensagem confidencial..." class="w-full rounded p-3 text-sm resize-none font-mono mt-1"></textarea>
                 </div>
 
@@ -117,7 +117,7 @@
                 </div>
 
                 <div>
-                    <label class="text-[10px] text-slate-500 uppercase tracking-widest">Senha / Passphrase</label>
+                    <label for="decPassphrase" class="text-[10px] text-slate-500 uppercase tracking-widest">Senha / Passphrase</label>
                     <div class="flex gap-2 mt-1">
                         <input type="password" id="decPassphrase" placeholder="Digite a senha usada na encriptação..." class="flex-1 rounded p-2 text-sm font-mono">
                         <button id="decTogglePass" class="bg-slate-800 border border-slate-700 text-slate-400 px-3 rounded"><i data-lucide="eye" class="w-4 h-4"></i></button>
@@ -125,7 +125,7 @@
                 </div>
 
                 <div id="decTextWrap">
-                    <label class="text-[10px] text-slate-500 uppercase tracking-widest">Bloco encriptado (CVLT1:...)</label>
+                    <label for="decTextInput" class="text-[10px] text-slate-500 uppercase tracking-widest">Bloco encriptado (CVLT1:...)</label>
                     <textarea id="decTextInput" rows="5" placeholder="Cole aqui o bloco encriptado..." class="w-full rounded p-3 text-sm resize-none font-mono mt-1"></textarea>
                 </div>
 

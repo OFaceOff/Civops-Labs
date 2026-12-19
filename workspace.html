@@ -54,14 +54,14 @@
                     <i data-lucide="square-plus" class="w-3.5 h-3.5"></i> Novo Registro Manual
                 </h2>
                 <div class="grid md:grid-cols-2 gap-3">
-                    <input type="text" id="wsSource" placeholder="Origem (ex: Manual, Instagram, Leak...)" class="rounded p-2 text-xs font-mono">
-                    <input type="text" id="wsQuery" placeholder="Consulta / termo investigado" class="rounded p-2 text-xs font-mono">
-                    <input type="text" id="wsResult" placeholder="Resultado / URL / achado" class="rounded p-2 text-xs font-mono md:col-span-2">
-                    <select id="wsConfidence" class="rounded p-2 text-xs font-mono">
+                    <input type="text" id="wsSource" aria-label="Origem do registro" placeholder="Origem (ex: Manual, Instagram, Leak...)" class="rounded p-2 text-xs font-mono">
+                    <input type="text" id="wsQuery" aria-label="Consulta ou termo investigado" placeholder="Consulta / termo investigado" class="rounded p-2 text-xs font-mono">
+                    <input type="text" id="wsResult" aria-label="Resultado, URL ou achado" placeholder="Resultado / URL / achado" class="rounded p-2 text-xs font-mono md:col-span-2">
+                    <select id="wsConfidence" aria-label="Nível de confiança do registro" class="rounded p-2 text-xs font-mono">
                         <option value="possivel">Possível correspondência</option>
                         <option value="confirmado">Confirmado</option>
                     </select>
-                    <input type="text" id="wsNote" placeholder="Nota (opcional)" class="rounded p-2 text-xs font-mono">
+                    <input type="text" id="wsNote" aria-label="Nota opcional" placeholder="Nota (opcional)" class="rounded p-2 text-xs font-mono">
                 </div>
                 <button id="wsSaveBtn" class="bg-violet-700 hover:bg-violet-600 text-white text-xs px-4 py-2 rounded font-bold">
                     SALVAR NO WORKSPACE
@@ -69,7 +69,7 @@
             </section>
 
             <section class="bg-slate-900/60 border border-slate-800 rounded-lg p-3 flex flex-wrap items-center gap-2">
-                <input type="text" id="wsSearch" placeholder="Buscar no histórico..." class="flex-1 min-w-[160px] rounded p-2 text-xs font-mono">
+                <input type="text" id="wsSearch" aria-label="Buscar no histórico de investigação" placeholder="Buscar no histórico..." class="flex-1 min-w-[160px] rounded p-2 text-xs font-mono">
                 <button class="ws-filter-btn tab-btn active px-3 py-2 text-[10px] font-bold uppercase" data-filter="todos">Todos</button>
                 <button class="ws-filter-btn tab-btn px-3 py-2 text-[10px] font-bold uppercase" data-filter="confirmado">Confirmados</button>
                 <button class="ws-filter-btn tab-btn px-3 py-2 text-[10px] font-bold uppercase" data-filter="possivel">Possíveis</button>

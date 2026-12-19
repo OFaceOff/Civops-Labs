@@ -1,4 +1,4 @@
-lucide.createIcons();
+lucide.createIcons({ attrs: { 'aria-hidden': 'true' } });
 
 window.onload = () => {
     const bootScreen = document.getElementById('boot-screen');
